@@ -625,6 +625,12 @@ nav.main a:hover {
 }
 
 .feed { padding: 0; }
+.feed-empty {
+  padding: 16px 22px;
+  font-family: var(--sans);
+  color: var(--ink-2);
+}
+.feed-empty:empty { padding: 0; }
 
 .feed-item {
   display: grid;
@@ -873,8 +879,7 @@ footer.site a:hover { color: var(--accent); }
     <nav class="main">
       <a href="#guides">Guides</a>
       <a href="#feed">Latest</a>
-      <a href="#">Blog</a>
-      <a href="#">Docs</a>
+      <a href="./news-archive.html">Archive</a>
     </nav>
   </header>
 
@@ -925,17 +930,20 @@ footer.site a:hover { color: var(--accent); }
       <h2>The field,<br><em>logged.</em></h2>
       <p>New models, protocols, frameworks, and research worth your time. Curated from releases and papers.</p>
       <div class="filters" id="feed-filters">
-        <button class="chip on" data-f="ALL">All</button>
-        <button class="chip" data-f="MODEL">Model</button>
-        <button class="chip" data-f="FRAMEWORK">Framework</button>
-        <button class="chip" data-f="PROTOCOL">Protocol</button>
-        <button class="chip" data-f="INDUSTRY">Industry</button>
+        <button class="chip on" data-f="ALL" aria-pressed="true">All</button>
+        <button class="chip" data-f="MODEL" aria-pressed="false">Model</button>
+        <button class="chip" data-f="FRAMEWORK" aria-pressed="false">Framework</button>
+        <button class="chip" data-f="PROTOCOL" aria-pressed="false">Protocol</button>
+        <button class="chip" data-f="INDUSTRY" aria-pressed="false">Industry</button>
       </div>
       <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hair);">
         <a href="./news-archive.html" style="font-size: 12px; color: var(--accent); text-decoration: none;">View older updates → news-archive.html</a>
       </div>
     </aside>
-    <div class="feed" id="feed-list"></div>
+    <div class="feed">
+      <p class="feed-empty" id="feed-status" role="status"></p>
+      <div id="feed-list"></div>
+    </div>
   </div>
 
   <!-- FOOTER -->
@@ -957,10 +965,8 @@ footer.site a:hover { color: var(--accent); }
     </div>
     <div>
       <h4>Resources</h4>
-      <a href="#">GitHub</a>
-      <a href="#">Blog</a>
-      <a href="#">RSS</a>
-      <a href="#">Changelog</a>
+      <a href="https://github.com/jk1224-23/agentlens">GitHub</a>
+      <a href="./news-archive.html">News archive</a>
     </div>
     <div>
       <h4>About</h4>
@@ -1084,10 +1090,12 @@ const FEED = [
 ];
 
 const feedEl = document.getElementById('feed-list');
+const feedStatus = document.getElementById('feed-status');
 
 function renderFeed(filter = 'ALL') {
   const items = FEED.filter(f => filter === 'ALL' || f.tag === filter);
   feedEl.innerHTML = '';
+  feedStatus.textContent = items.length ? '' : 'No recent updates in this category. Try another filter or browse the archive.';
   items.forEach(f => {
     const link = document.createElement('a');
     link.href = f.url;
@@ -1110,7 +1118,11 @@ renderFeed();
 document.getElementById('feed-filters').addEventListener('click', e => {
   const btn = e.target.closest('.chip');
   if (!btn) return;
-  document.querySelectorAll('#feed-filters .chip').forEach(c => c.classList.toggle('on', c === btn));
+  document.querySelectorAll('#feed-filters .chip').forEach(chip => {
+    const selected = chip === btn;
+    chip.classList.toggle('on', selected);
+    chip.setAttribute('aria-pressed', String(selected));
+  });
   renderFeed(btn.dataset.f);
 });
 

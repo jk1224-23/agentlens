@@ -697,15 +697,15 @@ function drawGoldenDataset(){
 
   // Example pairs flowing in from top
   const examples=[
-    {x:cx-130,y:h*0.18,label:'Q: summarize',tag:'easy',col:C.blue},
-    {x:cx+20,y:h*0.12,label:'Q: edge case',tag:'hard',col:C.orange},
-    {x:cx+150,y:h*0.22,label:'Q: adversarial',tag:'adv',col:C.red},
-    {x:cx-180,y:h*0.32,label:'Q: format check',tag:'style',col:C.purple},
-    {x:cx+100,y:h*0.35,label:'Q: multi-step',tag:'complex',col:C.yellow},
+    {x:96,y:h*.14,label:'Q: summarize',tag:'easy',col:C.blue},
+    {x:cx,y:h*.14,label:'Q: edge case',tag:'hard',col:C.orange},
+    {x:w-96,y:h*.14,label:'Q: adversarial',tag:'adv',col:C.red},
+    {x:cx-105,y:h*.32,label:'Q: format check',tag:'style',col:C.purple},
+    {x:cx+105,y:h*.32,label:'Q: multi-step',tag:'complex',col:C.yellow},
   ];
 
   examples.forEach((ex,i)=>{
-    rectN(g,ex.x,ex.y,180,50,ex.col,ex.label,ex.tag,i*180+200);
+    rectN(g,ex.x,ex.y,172,50,ex.col,ex.label,ex.tag,i*180+200);
 
     // Arrow to dataset
     const id=setTimeout(()=>{
@@ -715,11 +715,11 @@ function drawGoldenDataset(){
   });
 
   // Outputs from golden dataset: test outputs
-  const outY=dsY+90;
+  const outY=dsY+145;
   lbl(g,cx,outY,'produces reliable regression tests',C.green,12,1500);
 
   // Animated count growing (positioned below box to avoid overlap)
-  const countText=g.append('text').attr('x',dsX).attr('y',dsY+65)
+  const countText=g.append('text').attr('x',dsX).attr('y',dsY+108)
     .attr('text-anchor','middle').attr('fill',C.green).attr('font-size',11)
     .attr('font-family','Courier New').style('opacity',0).text('0 examples');
   countText.transition().delay(500).duration(300).style('opacity',1);
@@ -795,18 +795,18 @@ function drawUnitEval(){
 
   // Expected vs actual comparison
   const expY=h*0.6;
-  rectN(g,w*0.32,expY,250,76,C.green,'expected','{results:[...]}',800);
-  rectN(g,w*0.68,expY,250,76,C.dim,'actual','{results:[...]}',1000);
+  const expectedX=w*.26, actualX=w*.74;
+  rectN(g,expectedX,expY,208,76,C.green,'expected','{results:[...]}',800);
+  rectN(g,actualX,expY,208,76,C.dim,'actual','{results:[...]}',1000);
 
-  edgeLine(g,w*0.32,expY+22,cx-10,expY+22,C.border,null,null,1200);
-  edgeLine(g,w*0.68,expY+22,cx+10,expY+22,C.border,null,null,1200);
+  edgeLine(g,expectedX+104,expY,actualX-104,expY,C.border,null,null,1200);
 
   // Comparison result
   const resultG=g.append('g').style('opacity',0);
   resultG.transition().delay(1400).duration(400).style('opacity',1);
-  resultG.append('rect').attr('x',cx-40).attr('y',expY+50).attr('width',80).attr('height',28)
+  resultG.append('rect').attr('x',cx-40).attr('y',expY+91).attr('width',80).attr('height',28)
     .attr('rx',14).attr('fill',C.green+'22').attr('stroke',C.green).attr('stroke-width',1.125);
-  resultG.append('text').attr('x',cx).attr('y',expY+68).attr('text-anchor','middle')
+  resultG.append('text').attr('x',cx).attr('y',expY+110).attr('text-anchor','middle')
     .attr('fill',C.green).attr('font-size',13).attr('font-family','Courier New').text('✓ PASS');
 
   lbl(g,cx,h-30,'schema match · cost: ~0ms',C.dim,12,1800);
@@ -836,8 +836,8 @@ function drawE2EEval(){
   });
 
   // Scorer box on right
-  const scoreX=w*0.78;
-  rectN(g,scoreX,h*0.35,280,76,C.orange,'e2e scorer','holistic rubric',900);
+  const scoreX=w*.76;
+  rectN(g,scoreX,h*.35,244,76,C.orange,'e2e scorer','holistic rubric',900);
 
   // Arrow from final output to scorer
   edgeLine(g,traceX+82,turns[4].y,scoreX-62,h*0.35,C.orange,'arrowOrange',null,1100);
@@ -846,9 +846,9 @@ function drawE2EEval(){
   // Score result
   const scoreG=g.append('g').style('opacity',0);
   scoreG.transition().delay(1600).duration(400).style('opacity',1);
-  scoreG.append('rect').attr('x',scoreX-30).attr('y',h*0.35+56).attr('width',60).attr('height',28)
+  scoreG.append('rect').attr('x',scoreX-30).attr('y',h*.35+87).attr('width',60).attr('height',28)
     .attr('rx',14).attr('fill',C.green+'22').attr('stroke',C.green).attr('stroke-width',1.5);
-  scoreG.append('text').attr('x',scoreX).attr('y',h*0.35+74).attr('text-anchor','middle')
+  scoreG.append('text').attr('x',scoreX).attr('y',h*.35+105).attr('text-anchor','middle')
     .attr('fill',C.green).attr('font-size',13).attr('font-family','Courier New').text('4.4/5');
 
   lbl(g,cx,h-30,'5 turns · 3 tool calls · 1 holistic score',C.dim,12,2000);
@@ -1211,7 +1211,7 @@ function drawWhatsNext(){
 }
 
 // ─── INTERSECTION OBSERVER ────────────────────────────────────────────────────
-const observer=new IntersectionObserver((entries)=>{
+function onStepIntersections(entries){
   entries.forEach(e=>{
     if(e.isIntersecting){
       const n=parseInt(e.target.dataset.step);
@@ -1221,12 +1221,7 @@ const observer=new IntersectionObserver((entries)=>{
       e.target.classList.remove('active');
     }
   });
-},{
-  threshold:0.42,
-  rootMargin:'-12% 0px -34% 0px',
-});
-
-document.querySelectorAll('.step').forEach(el=>observer.observe(el));
+}
 
 // ─── THEME TOGGLE ─────────────────────────────────────────────────────────────
 function tryInitUI() {
@@ -1235,6 +1230,7 @@ function tryInitUI() {
     return;
   }
   initSharedUI(renderStep);
+  observeGuideSteps(onStepIntersections);
   // Bootstrap first step
   renderStep(0);
 }

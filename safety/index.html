@@ -466,11 +466,12 @@ function drawSafetyDiff(){
   const svg=d3.select('#main-svg');
   const {w,h}=getSize(svg.node()); const g=svg.append('g');
   const cx=w/2;
+  const agentX=w*.75;
   g.append('line').attr('x1',cx).attr('y1',30).attr('x2',cx).attr('y2',h-30)
     .attr('stroke',C.border).attr('stroke-width',1).attr('stroke-dasharray','4,4')
     .style('opacity',0).transition().duration(400).style('opacity',1);
   lbl(g,cx*0.5,36,'CHATBOT FAILURE',C.orange,10,0);
-  lbl(g,cx*1.35,36,'AGENT FAILURE',C.red,10,0);
+  lbl(g,agentX,36,'AGENT FAILURE',C.red,10,0);
 
   // Left: chatbot bad output
   rectN(g,cx*0.5,h*0.25,240,56,C.dim,'User Input','summarize this',100);
@@ -485,30 +486,29 @@ function drawSafetyDiff(){
 
   // Right: agent failure chain
   const acts=[
-    {y:h*0.2,  label:'read_file',  col:C.dim},
-    {y:h*0.35, label:'delete_records', col:C.red},
-    {y:h*0.5,  label:'send_email',  col:C.red},
-    {y:h*0.65, label:'post_public', col:C.red},
+    {y:h*.16,label:'read_file',color:C.dim},
+    {y:h*.31,label:'delete_records',color:C.red,damage:'3,500 records gone'},
+    {y:h*.51,label:'send_email',color:C.red,damage:'500 users notified'},
+    {y:h*.71,label:'post_public',color:C.red,damage:'brand damage'},
   ];
+  const actionHalfHeight=22, badgeOffset=28, badgeWidth=230, badgeHeight=32;
   acts.forEach((a,i)=>{
-    // Mark action labels as non-autofit since they're positioned specifically
-    const skipAutofit = (a.label !== 'read_file'); // Only text that overlap need this
-    rectN(g,cx*1.35,a.y,150,44,a.col,a.label,null,i*150+200,skipAutofit);
+    rectN(g,agentX,a.y,180,actionHalfHeight*2,a.color,a.label,null,i*150+200);
     if(i<acts.length-1){
-      edgeLine(g,cx*1.35,a.y+15,cx*1.35,acts[i+1].y-15,a.col,'arrowRed',null,i*150+450);
+      const fromY=a.y+(a.damage?badgeOffset+badgeHeight:actionHalfHeight);
+      edgeLine(g,agentX,fromY,agentX,acts[i+1].y-actionHalfHeight,a.color,'arrowRed',null,i*150+450);
     }
-  });
-  // Damage badges
-  const damages=['3,500 records gone','500 users notified','brand damage'];
-  damages.forEach((d,i)=>{
+    if(!a.damage)return;
     const dg=g.append('g').style('opacity',0);
-    dg.transition().delay(i*150+900).duration(400).style('opacity',1);
-    dg.append('rect').attr('x',cx*1.35+58).attr('y',acts[i+1].y-12).attr('width',110).attr('height',24)
+    const badgeY=a.y+badgeOffset;
+    dg.transition().delay((i-1)*150+900).duration(400).style('opacity',1);
+    dg.append('rect').attr('x',agentX-badgeWidth/2).attr('y',badgeY).attr('width',badgeWidth).attr('height',badgeHeight)
       .attr('rx',4).attr('fill',C.red+'15').attr('stroke',C.red).attr('stroke-width',1);
-    dg.append('text').attr('x',cx*1.35+113).attr('y',acts[i+1].y+4).attr('text-anchor','middle')
-      .attr('fill',C.red).attr('font-size',9.5).attr('font-family','Courier New').text(d);
+    dg.append('text').attr('x',agentX).attr('y',badgeY+badgeHeight/2).attr('text-anchor','middle')
+      .attr('dominant-baseline','central').attr('fill',C.red).attr('font-size',9.5)
+      .attr('font-family','Courier New').text(a.damage);
   });
-  lbl(g,cx*1.35,h-28,'real damage · often irreversible',C.red,10,1400);
+  lbl(g,agentX,h-28,'real damage · often irreversible',C.red,10,1400);
 }
 
 function drawThreatModel(){
@@ -1343,8 +1343,7 @@ function tryHeroAnim() {
 tryHeroAnim();
 
 // ── INTERSECTION OBSERVER ─────────────────────────────────────────────────────
-const steps=document.querySelectorAll('.step');
-const obs=new IntersectionObserver(entries=>{
+function onStepIntersections(entries){
   entries.forEach(e=>{
     if(e.isIntersecting){
       e.target.classList.add('active');
@@ -1353,8 +1352,7 @@ const obs=new IntersectionObserver(entries=>{
       e.target.classList.remove('active');
     }
   });
-},{threshold:.42,rootMargin:'-12% 0px -34% 0px'});
-steps.forEach(s=>obs.observe(s));
+}
 
 function tryInitUI() {
   if (typeof d3 === 'undefined' || typeof initSharedUI === 'undefined') {
@@ -1362,6 +1360,7 @@ function tryInitUI() {
     return;
   }
   initSharedUI(renderStep);
+  observeGuideSteps(onStepIntersections);
 }
 tryInitUI();
 window.addEventListener('load',()=>{
