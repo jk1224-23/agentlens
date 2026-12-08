@@ -384,10 +384,13 @@ function tryHeroAnim() {
   });
   nodes.forEach(n=>{
     const col=colMap[n.c];
-    bg.append('circle').attr('cx',n.x).attr('cy',n.y).attr('r',n.r)
+    const node=bg.append('g');
+    const fontSize=Math.min(16,(n.r*1.4/n.t.length-.5)/.62);
+    node.append('circle').attr('cx',n.x).attr('cy',n.y).attr('r',n.r)
       .attr('fill',col+'15').attr('stroke',col).attr('stroke-width',1);
-    bg.append('text').attr('x',n.x).attr('y',n.y+5).attr('text-anchor','middle')
-      .attr('fill',col).attr('font-size',12).attr('font-family','Courier New').text(n.t);
+    node.append('text').attr('x',n.x).attr('y',n.y).attr('text-anchor','middle')
+      .attr('dominant-baseline','central').attr('fill',col).attr('font-size',fontSize)
+      .style('font-size',`${fontSize}px`,'important').attr('font-family','Courier New').text(n.t);
   });
   // Animated packets
   const pktDefs=[

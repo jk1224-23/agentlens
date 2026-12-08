@@ -21,10 +21,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Install SVG lint tooling
+        run: npm install --prefix "$RUNNER_TEMP/agentlens-svg-lint" --no-save puppeteer@24.31.0
 
       - name: Start HTTP server
         run: |
@@ -33,7 +32,9 @@ jobs:
           sleep 2
 
       - name: Lint SVG autofit
-        run: npm run lint:svg
+        env:
+          NODE_PATH: ${{ runner.temp }}/agentlens-svg-lint/node_modules
+        run: node scripts/lint-svg.js
 
       - name: Stop HTTP server
         if: always()
