@@ -104,7 +104,7 @@ body {
 }
 
 .frame {
-  max-width: 1480px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 0 var(--gutter);
   position: relative;
@@ -126,67 +126,14 @@ body {
 hr.rule { border: 0; border-top: 1px solid var(--rule); margin: 0; }
 hr.hair { border: 0; border-top: 1px solid var(--hair); margin: 0; }
 
-.meta { 
-  font-size: 10.5px; 
-  letter-spacing: 0.12em; 
-  text-transform: uppercase; 
-  color: var(--ink-3); 
-}
-
-.accent { color: var(--accent); }
-
-/* ===== Status bar ===== */
-.statusbar {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto auto;
-  gap: 24px;
-  align-items: center;
-  padding: 10px var(--gutter);
-  border-bottom: 1px solid var(--rule);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  background: var(--bg);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  backdrop-filter: blur(6px);
-}
-
-.statusbar .dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  margin-right: 8px;
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent), transparent 80%);
-  animation: pulse 2.4s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.55; transform: scale(0.85); }
-}
-
-.statusbar .item { white-space: nowrap; }
-.statusbar .sep { color: var(--ink-3); }
-
 /* ===== Header ===== */
 header.site {
   display: grid;
   grid-template-columns: 1fr auto;
-  align-items: end;
-  padding: 18px var(--gutter) 14px;
+  align-items: center;
+  padding: 14px var(--gutter);
   border-bottom: 1px solid var(--rule);
   gap: 24px;
-}
-
-.brand {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
 }
 
 .brand .mark {
@@ -194,6 +141,7 @@ header.site {
   font-weight: 700;
   font-size: 22px;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .brand .mark::before {
@@ -202,13 +150,6 @@ header.site {
   margin-right: 10px;
   color: var(--accent);
   transform: translateY(-1px);
-}
-
-.brand .version {
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-3);
 }
 
 nav.main {
@@ -220,7 +161,7 @@ nav.main {
 nav.main a {
   color: var(--ink-2);
   text-decoration: none;
-  padding: 4px 2px;
+  padding: 8px 2px;
   border-bottom: 1px solid transparent;
   letter-spacing: 0.02em;
   transition: color 140ms, border-color 140ms;
@@ -233,137 +174,76 @@ nav.main a:hover {
 
 /* ===== Hero ===== */
 .hero {
-  display: grid;
-  grid-template-columns: 120px 1fr 320px;
+  padding: clamp(32px, 5vw, 64px) var(--gutter);
   border-bottom: 1px solid var(--rule);
 }
 
-.hero > div {
-  padding: 34px 22px;
-  border-right: 1px solid var(--hair);
-  min-width: 0;
-}
-
-.hero > div:last-child { border-right: 0; }
-
-.hero .lineno {
-  font-size: 10.5px;
-  color: var(--ink-3);
-  line-height: 1.9;
-  padding-top: 40px;
-}
-
-.hero .lineno span { display: block; font-variant-numeric: tabular-nums; }
-
 .hero h1 {
+  margin: 0 0 14px;
   font-family: var(--serif);
   font-weight: 400;
   font-style: italic;
   font-size: clamp(40px, 5.2vw, 68px);
   line-height: 1.02;
   letter-spacing: -0.01em;
-  margin: 0 0 26px;
-  color: var(--ink);
-  text-wrap: balance;
 }
 
 .hero .lede {
-  font-family: var(--sans);
-  font-size: 15px;
-  line-height: 1.55;
-  max-width: 62ch;
+  margin: 0;
+  max-width: 54ch;
   color: var(--ink-2);
-  text-wrap: pretty;
-}
-
-.hero .lede em {
-  font-family: var(--serif);
-  font-size: 1.1em;
-  color: var(--ink);
-  font-style: italic;
-}
-
-.hero-stats {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.hero-stats .stat {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 8px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--hair);
-}
-
-.hero-stats .stat .k {
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-.hero-stats .stat .v {
-  font-family: var(--serif);
-  font-size: 30px;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .hero-actions {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
   margin-top: 22px;
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--ink);
+  color: var(--bg);
+  background: var(--ink);
   font-family: var(--mono);
   font-size: 12px;
-  color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--rule);
   text-decoration: none;
-  letter-spacing: 0.02em;
-  transition: background 120ms, color 120ms;
+  transition: background 120ms, border-color 120ms;
 }
 
 .btn:hover {
-  background: var(--ink);
-  color: var(--bg);
-}
-
-.btn.primary {
-  background: var(--ink);
-  color: var(--bg);
-}
-
-.btn.primary:hover {
-  background: var(--accent);
+  background: var(--bg-2);
   color: var(--ink);
-  border-color: var(--accent);
 }
+
+.hero-secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-2);
+  font-size: 12px;
+  text-underline-offset: 4px;
+}
+
+.hero-secondary:hover { color: var(--ink); }
 
 /* ===== Section head ===== */
 .section-head {
-  display: grid;
-  grid-template-columns: 120px 1fr auto;
+  display: flex;
+  justify-content: space-between;
   align-items: baseline;
-  padding: 18px 22px;
+  gap: 12px;
+  padding: 14px var(--gutter);
   border-bottom: 1px solid var(--rule);
-  gap: 22px;
-}
-
-.section-head .idx {
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  color: var(--ink-3);
 }
 
 .section-head h2 {
@@ -376,196 +256,72 @@ nav.main a:hover {
 }
 
 .section-head .aside {
-  font-size: 11.5px;
-  color: var(--ink-3);
+  color: var(--ink-2);
+  font-size: 11px;
+  white-space: nowrap;
 }
 
-/* ===== Guides table ===== */
+/* ===== Guide catalog ===== */
 .guides { border-bottom: 1px solid var(--rule); }
 
 .guide-row {
   display: grid;
-  grid-template-columns: 40px 120px 1.6fr 1fr 110px 120px;
-  align-items: stretch;
+  grid-template-columns: 24px minmax(0, 1fr) max-content 14px;
+  grid-template-areas: "icon copy level arrow";
+  align-items: center;
+  gap: 6px 18px;
+  padding: 15px var(--gutter);
   border-bottom: 1px solid var(--hair);
-  cursor: pointer;
   text-decoration: none;
   color: inherit;
   transition: background 140ms;
-  position: relative;
 }
 
-.guide-row:hover { background: var(--bg-2); }
-.guide-row:hover .preview-line { stroke-dashoffset: 0; }
-.guide-row:hover .preview-node { opacity: 1; }
+.guide-row:hover, .guide-row:focus-visible { background: var(--bg-2); }
+.guide-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .guide-row:last-child { border-bottom: 0; }
 
-.guide-row > div {
-  padding: 20px 22px;
-  border-right: 1px solid var(--hair);
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
+.gr-copy { grid-area: copy; }
 
-.guide-row > div:last-child { border-right: 0; }
-
-.gr-id {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--ink-3);
-  letter-spacing: 0.1em;
-}
-
-.gr-id .big {
-  font-family: var(--serif);
-  font-size: 36px;
-  color: var(--ink);
-  line-height: 0.9;
-  display: block;
-  margin-top: 4px;
-  letter-spacing: -0.02em;
-}
-
-.gr-title h3 {
+.gr-copy h3 {
   margin: 0 0 4px;
   font-family: var(--serif);
   font-weight: 400;
   font-size: 28px;
   line-height: 1.05;
-  letter-spacing: -0.01em;
-  color: var(--ink);
 }
 
-.gr-title .q {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--accent);
-  letter-spacing: 0.04em;
-  margin-bottom: 8px;
-  display: block;
-}
-
-.gr-title .q::before { content: "? "; color: var(--ink-3); }
-
-.gr-desc {
-  font-family: var(--sans);
-  font-size: 13px;
+.gr-copy p {
+  margin: 0;
   color: var(--ink-2);
-  line-height: 1.5;
-  text-wrap: pretty;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .gr-level {
+  grid-area: level;
+  color: var(--ink-2);
   font-size: 11px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink-2);
-}
-
-.gr-level .bar {
-  display: inline-flex;
-  gap: 3px;
-  margin-top: 8px;
-}
-
-.gr-level .bar i {
-  display: block;
-  width: 12px;
-  height: 3px;
-  background: var(--rule-soft);
-}
-
-.gr-level .bar i.on { background: var(--ink); }
-
-.gr-stats {
-  font-size: 11.5px;
-  color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.gr-stats span { display: block; }
-
-.gr-stats .label {
-  color: var(--ink-3);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.gr-preview {
-  padding: 0 !important;
-  position: relative;
-  overflow: hidden;
-}
-
-.gr-preview svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.preview-line {
-  stroke: var(--ink);
-  stroke-width: 1;
-  fill: none;
-  stroke-dasharray: 400;
-  stroke-dashoffset: 400;
-  transition: stroke-dashoffset 900ms ease;
-}
-
-.preview-node {
-  fill: var(--bg);
-  stroke: var(--ink);
-  stroke-width: 1;
-  opacity: 0.6;
-  transition: opacity 200ms;
-}
-
-.preview-node.accent {
-  fill: var(--accent);
-  stroke: var(--accent);
 }
 
 .gr-icon {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  grid-area: icon;
   color: var(--accent);
-  opacity: 0.85;
-  transition: opacity 140ms;
 }
 
-.gr-icon svg {
-  width: 100%;
-  height: 100%;
-  fill: currentColor;
-  stroke: currentColor;
+.gr-icon svg { display: block; }
+
+.gr-arrow {
+  grid-area: arrow;
+  color: var(--ink-2);
+  text-align: right;
 }
 
-.guide-row:hover .gr-icon {
-  opacity: 1;
-}
-
-.guide-row::after {
-  content: "→";
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%) translateX(-6px);
-  color: var(--accent);
-  font-family: var(--mono);
-  opacity: 0;
-  transition: all 180ms;
-}
-
-.guide-row:hover::after {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
-}
+.guide-row:hover .gr-arrow,
+.guide-row:focus-visible .gr-arrow { color: var(--accent); }
 
 /* ===== Feed ===== */
 .feed-wrap {
@@ -815,10 +571,6 @@ footer.site a:hover { color: var(--accent); }
 
 /* ===== Responsive ===== */
 @media (max-width: 1100px) {
-  .hero { grid-template-columns: 60px 1fr; }
-  .hero-stats { display: none; }
-  .guide-row { grid-template-columns: 40px 110px 1.2fr 120px; }
-  .gr-desc, .gr-stats, .gr-preview { display: none !important; }
   .feed-wrap { grid-template-columns: 1fr; }
   .feed-side { border-right: 0; border-bottom: 1px solid var(--hair); }
   .feed-item { grid-template-columns: 80px 1fr; gap: 10px; }
@@ -829,44 +581,43 @@ footer.site a:hover { color: var(--accent); }
 }
 
 @media (max-width: 640px) {
-  .section-head { grid-template-columns: 60px 1fr; }
-  .section-head .aside { display: none; }
-  .hero h1 { font-size: 38px; }
-  nav.main { display: none; }
-  .statusbar { grid-template-columns: auto 1fr auto; }
-  .statusbar .item:nth-child(3),
-  .statusbar .item:nth-child(4) { display: none; }
+  header.site { gap: 8px; }
+  .brand .mark { font-size: 18px; }
+  .brand .mark::before { margin-right: 6px; }
+  nav.main { gap: 8px; font-size: 11px; }
+  nav.main a { padding-inline: 0; }
+
+  .hero { padding-block: 22px; }
+  .hero h1 { margin-bottom: 10px; font-size: clamp(37px, 9.8vw, 48px); }
+  .hero-actions { gap: 4px 16px; margin-top: 16px; }
+
+  .guide-row {
+    grid-template-columns: 24px minmax(0, 1fr) 14px;
+    grid-template-areas: "icon copy arrow" ". level arrow";
+    align-items: start;
+    column-gap: 12px;
+    padding-block: 12px;
+  }
+
+  .gr-copy h3 { font-size: 25px; }
+  .gr-arrow { align-self: center; }
+
+  #feed .aside { display: none; }
   footer.site { grid-template-columns: 1fr; }
   footer.site > div { border-right: 0; border-bottom: 1px solid var(--hair); }
   footer.site > div:last-child { border-bottom: 0; }
   .colophon { grid-template-columns: 1fr; gap: 12px; }
 }
 
-@media (max-width: 480px) {
-  .guide-row { grid-template-columns: 32px 90px 1fr; }
-  .gr-cta { display: none; }
-  .hero { grid-template-columns: 1fr; padding: 24px 16px; }
-  .hero-mark { display: none; }
-  .hero h1 { font-size: 28px; }
-  .hero p { font-size: 14px; }
-  .statusbar { display: none; }
-  .guide-num { font-size: 11px; }
-  .guide-title { font-size: 13px; }
-  .guide-sub { font-size: 11px; }
+@media (min-width: 641px) and (max-height: 500px) and (orientation: landscape) {
+  .hero { padding-block: 20px; }
+  .hero h1 { margin-bottom: 10px; }
+  .hero .lede { max-width: 70ch; }
+  .hero-actions { margin-top: 16px; }
 }
 </style>
 </head>
 <body>
-
-<!-- STATUS BAR -->
-<div class="statusbar">
-  <span class="item"><span class="dot"></span>LIVE</span>
-  <span class="item" id="session-info">SESSION 0x4f2a · 9 GUIDES · 134 CONCEPTS</span>
-  <span class="item sep">·</span>
-  <span class="item" id="utc-time">00:00:00 UTC</span>
-  <span class="item sep">·</span>
-  <span class="item">v2.5.0</span>
-</div>
 
 <div class="frame">
 
@@ -874,9 +625,8 @@ footer.site a:hover { color: var(--accent); }
   <header class="site">
     <div class="brand">
       <div class="mark">agentlens</div>
-      <div class="version">TECHNICAL REFERENCE · 2026</div>
     </div>
-    <nav class="main">
+    <nav class="main" aria-label="Primary">
       <a href="#guides">Guides</a>
       <a href="#feed">Latest</a>
       <a href="./news-archive.html">Archive</a>
@@ -885,42 +635,24 @@ footer.site a:hover { color: var(--accent); }
 
   <!-- HERO -->
   <section class="hero">
-    <div class="lineno" aria-hidden="true">
-      <span>001</span><span>002</span><span>003</span><span>004</span><span>005</span>
-      <span>006</span><span>007</span><span>008</span><span>009</span>
-    </div>
-    <div>
-      <div class="meta" style="margin-bottom: 22px;">FIELD GUIDE · ESTIMATED READING TIME 6–40 MIN/GUIDE</div>
-      <h1>Animated guides to building and orchestrating autonomous AI agents</h1>
-      <p class="lede">
-        A technical reference for engineers, researchers, and the curious. <em>No framework, no build step</em> — a single HTML file rendered with D3 diagrams. Start with foundations, jump to any pattern.
-      </p>
-      <div class="hero-actions" style="flex-direction: row; flex-wrap: wrap; gap: 10px;">
-        <a class="btn primary" href="./orchestration/" style="min-width: 260px;">01 ORCHESTRATION PATTERNS <span>→</span></a>
-        <a class="btn" href="#guides" style="min-width: 180px;">View all guides <span>↓</span></a>
-      </div>
-    </div>
-    <div class="hero-stats">
-      <div class="hero-stats">
-        <div class="stat"><span class="k">Guides</span><span class="v">09</span></div>
-        <div class="stat"><span class="k">Concepts</span><span class="v">134</span></div>
-        <div class="stat"><span class="k">Patterns</span><span class="v">42</span></div>
-      </div>
+    <h1>Visual guides to building AI agents</h1>
+    <p class="lede">Animated diagrams explain how agents coordinate, use tools, and run in production.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#guides">Explore guides <span aria-hidden="true">↓</span></a>
+      <a class="hero-secondary" href="./orchestration/">Start with Orchestration</a>
     </div>
   </section>
 
   <!-- GUIDES SECTION -->
   <section class="section-head" id="guides">
-    <div class="idx">§ 01</div>
-    <h2>Complete Guide Catalog</h2>
-    <div class="aside">9 modules · curriculum order</div>
+    <h2>Guide catalog</h2>
+    <span class="aside" id="guide-count"></span>
   </section>
 
   <div class="guides" id="guides-list"></div>
 
   <!-- FEED SECTION -->
   <section class="section-head" id="feed">
-    <div class="idx">§ 02</div>
     <h2>Latest in Agents</h2>
     <div class="aside">curated · weekly updates</div>
   </section>
@@ -1034,44 +766,28 @@ applyTweaks(TWEAKS);
 
 // ---- Guides data ----
 const GUIDES = [
-  { id: '01', level: 'Beginner', lvl: 1, title: 'Orchestration Patterns', q: 'How do agents coordinate?', desc: 'Ten animated patterns for multi-agent systems. From ReAct loops to hierarchical fleets.', concepts: 19, units: 10, unitLabel: 'patterns', href: './orchestration/', icon: 'orchestration' },
-  { id: '02', level: 'Intermediate', lvl: 2, title: 'Agent Engineering', q: 'How do I build one?', desc: 'From writing your first system prompt to shipping production agents.', concepts: 16, units: 5, unitLabel: 'phases', href: './engineering/', icon: 'engineering' },
-  { id: '03', level: 'Intermediate', lvl: 2, title: 'Evals & Quality', q: 'How do I know it\'s good?', desc: 'From shipping on vibes to measuring, testing, and continuously improving.', concepts: 15, units: 5, unitLabel: 'phases', href: './evaluation/', icon: 'evaluation' },
-  { id: '04', level: 'Advanced', lvl: 3, title: 'Memory & State', q: 'How does it remember?', desc: 'From stateless calls to persistent memory: context windows, vector stores.', concepts: 15, units: 5, unitLabel: 'phases', href: './memory/', icon: 'memory' },
-  { id: '05', level: 'Advanced', lvl: 3, title: 'Safety & Trust', q: 'How do I keep it safe?', desc: 'Threat models, guardrails, least privilege, and human oversight for production.', concepts: 15, units: 5, unitLabel: 'phases', href: './safety/', icon: 'safety' },
-  { id: '06', level: 'Advanced', lvl: 3, title: 'Monitoring & Observability', q: 'Can I see what\'s happening?', desc: 'Logs, metrics, traces, dashboards, and alerting for production visibility.', concepts: 15, units: 5, unitLabel: 'phases', href: './monitoring/', icon: 'monitoring' },
-  { id: '07', level: 'Advanced', lvl: 3, title: 'Governance & Compliance', q: 'Who gets to use it?', desc: 'Authorization, audit trails, regulatory frameworks, and organizational governance.', concepts: 15, units: 5, unitLabel: 'phases', href: './governance/', icon: 'governance' },
-  { id: '08', level: 'Advanced', lvl: 3, title: 'Advanced Reasoning', q: 'How can it think better?', desc: 'Chain of thought, multi-step planning, self-reflection, and reasoning patterns.', concepts: 15, units: 5, unitLabel: 'phases', href: './advanced/', icon: 'advanced' },
-  { id: '09', level: 'Advanced', lvl: 3, title: 'Production Agents', q: 'How do I deploy this?', desc: 'Architecture, implementation, deployment, operations, and continuous improvement.', concepts: 15, units: 5, unitLabel: 'phases', href: './capstone/', icon: 'production' },
+  { level: 'Beginner', title: 'Orchestration Patterns', desc: 'Ten patterns for coordinating agents, from ReAct loops to hierarchies.', href: './orchestration/', icon: 'orchestration' },
+  { level: 'Intermediate', title: 'Agent Engineering', desc: 'Write system prompts, build tools, and ship agents.', href: './engineering/', icon: 'engineering' },
+  { level: 'Intermediate', title: 'Evals & Quality', desc: 'Measure agent quality, write evals, and catch regressions.', href: './evaluation/', icon: 'evaluation' },
+  { level: 'Advanced', title: 'Memory & State', desc: 'Manage context windows, retrieval, and persistent memory.', href: './memory/', icon: 'memory' },
+  { level: 'Advanced', title: 'Safety & Trust', desc: 'Model threats, set guardrails, and bring humans into decisions.', href: './safety/', icon: 'safety' },
+  { level: 'Advanced', title: 'Monitoring & Observability', desc: 'Trace agent behavior with logs, metrics, dashboards, and alerts.', href: './monitoring/', icon: 'monitoring' },
+  { level: 'Advanced', title: 'Governance & Compliance', desc: 'Manage authorization, audit trails, and compliance.', href: './governance/', icon: 'governance' },
+  { level: 'Advanced', title: 'Advanced Reasoning', desc: 'Explore chain of thought, multi-step planning, and reflection.', href: './advanced/', icon: 'advanced' },
+  { level: 'Advanced', title: 'Production Agents', desc: 'Design, deploy, and operate agents at scale.', href: './capstone/', icon: 'production' },
 ];
 
 const container = document.getElementById('guides-list');
+document.getElementById('guide-count').textContent = `${GUIDES.length} guides`;
 container.innerHTML = GUIDES.map(g => `
   <a class="guide-row" href="${g.href}">
-    <div class="gr-icon">${iconHTML(g.icon, '32')}</div>
-    <div class="gr-id">
-      <span style="letter-spacing: 0;">GUIDE</span>
-      <span class="big">${g.id}</span>
-    </div>
-    <div class="gr-title">
-      <span class="q">${g.q}</span>
+    <div class="gr-icon" aria-hidden="true">${iconHTML(g.icon)}</div>
+    <div class="gr-copy">
       <h3>${g.title}</h3>
+      <p>${g.desc}</p>
     </div>
-    <div class="gr-desc">${g.desc}</div>
-    <div class="gr-level">
-      ${g.level}
-      <span class="bar">
-        <i class="${g.lvl >= 1 ? 'on' : ''}"></i>
-        <i class="${g.lvl >= 2 ? 'on' : ''}"></i>
-        <i class="${g.lvl >= 3 ? 'on' : ''}"></i>
-      </span>
-    </div>
-    <div class="gr-stats">
-      <span class="label">Concepts</span>
-      <span>${String(g.concepts).padStart(2, '0')}</span>
-      <span class="label" style="margin-top:6px;">${g.unitLabel}</span>
-      <span>${String(g.units).padStart(2, '0')}</span>
-    </div>
+    <span class="gr-level">${g.level}</span>
+    <span class="gr-arrow" aria-hidden="true">→</span>
   </a>
 `).join('');
 
@@ -1125,16 +841,6 @@ document.getElementById('feed-filters').addEventListener('click', e => {
   });
   renderFeed(btn.dataset.f);
 });
-
-// ---- Clock ----
-function tick() {
-  const d = new Date();
-  const pad = n => String(n).padStart(2, '0');
-  const s = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} UTC`;
-  document.getElementById('utc-time').textContent = s;
-}
-tick();
-setInterval(tick, 1000);
 
 // ---- Tweaks wiring ----
 const tweaksEl = document.getElementById('tweaks');
