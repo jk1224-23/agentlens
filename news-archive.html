@@ -209,17 +209,59 @@ applyTheme();
 
 <script>
 const ARCHIVE_FEED = [
-  { date: '2026.02.24', tag: 'FRAMEWORK', src: 'LangChain', title: 'LangGraph MCP Integration', body: 'MCP tools as first-class graph nodes with streaming support.', url: 'https://changelog.langchain.com/announcements/langgraph-platform-now-supports-mcp' },
-  { date: '2026.03.11', tag: 'PROTOCOL', src: 'Linux Foundation', title: 'A2A Protocol Adoption', body: 'Over 150 organizations supporting A2A; enterprise production deployments across cloud platforms.', url: 'https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year' },
-  { date: '2026.03.18', tag: 'PROTOCOL', src: 'Model Context Protocol', title: 'MCP 2026 Roadmap', body: 'Transport scalability, agent communication, governance maturation, and enterprise readiness priorities.', url: 'https://blog.modelcontextprotocol.io/posts/2026-mcp-roadmap/' },
+  { date: '2026.12.01', tag: 'FRAMEWORK', src: 'OpenAI', title: 'Agents SDK 0.26.2 approval-state fix', body: 'The Python SDK preserves individual tool approval decisions when defaults change, addressing a risk that a previously rejected tool call could run on resume.', url: 'https://github.com/openai/openai-agents-python/releases' },
+  { date: '2026.12.01', tag: 'FRAMEWORK', src: 'AWS', title: 'Strands Box policy enforcement in AgentCore', body: 'Session microVM isolation is combined with Dogwood policy checks on file, command, HTTP and MCP actions; gateway-managed credentials stay outside the agent.', url: 'https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-runtime-strands-box/' },
+  { date: '2026.12.01', tag: 'INDUSTRY', src: 'AWS', title: 'Agent fleet governance and quarantine', body: 'Agent Registry fleet view centralizes discovery and risk signals; quarantine terminates active AgentCore Runtime sessions and blocks new sessions until reinstated.', url: 'https://aws.amazon.com/about-aws/whats-new/2026/12/aws-agent-registry-fleet-view-governance/' },
+  { date: '2026.12.01', tag: 'INDUSTRY', src: 'AWS', title: 'Agent cost attribution and evaluation economics', body: 'Preview cost estimates cover sessions, traces and spans, with threshold alarms; built-in and custom evaluation prices also decrease.', url: 'https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/' },
+  { date: '2026.12.01', tag: 'FRAMEWORK', src: 'Microsoft', title: 'Foundry declarative workflows preview retirement', body: 'Microsoft records the preview retirement and directs migration toward code-based Agent Framework orchestration; existing workflow users should review migration options.', url: 'https://github.com/microsoft/ai-agents-for-beginners/blob/main/CHANGELOG.md' },
+  { date: '2026.05.07', tag: 'INDUSTRY', src: 'Cognizant', title: 'Secure AI Services for Agentic Systems', body: 'Cognizant announced build-time and runtime security services for agentic systems, including lifecycle controls and audit evidence.', url: 'https://news.cognizant.com/2026-05-07-Cognizant-Launches-Secure-AI-Services-to-Help-Enterprises-Safely-Scale-Agentic-Systems' },
+  { date: '2026.05.05', tag: 'FRAMEWORK', src: 'Anthropic', title: 'Agent templates for financial services', body: 'Ten finance reference templates combine skills, governed data connectors and specialist subagents, with examples for Managed Agents.', url: 'https://www.anthropic.com/news/finance-agents' },
+  { date: '2026.05.05', tag: 'INDUSTRY', src: 'IBM', title: 'AI Operating Model Blueprint', body: 'IBM announced its next watsonx Orchestrate control plane in private preview, alongside Confluent integration, Concert and sovereignty controls.', url: 'https://newsroom.ibm.com/2026-05-05-think-2026-ibm-delivers-the-blueprint-for-the-ai-operating-model-as-the-ai-divide-widens' },
+  { date: '2026.04.16', tag: 'MODEL', src: 'Anthropic', title: 'Claude Opus 4.7', body: 'Anthropic released Opus 4.7 with reported gains on coding and complex long-running tasks.', url: 'https://www.anthropic.com/news/claude-opus-4-7?source=fb-for-mobile&via=anna' },
+  { date: '2026.04.15', tag: 'FRAMEWORK', src: 'OpenAI', title: 'OpenAI Agents SDK Update', body: 'A model-native agent harness and sandbox execution support controlled long-running tasks; the design separates orchestration from execution compute.', url: 'https://openai.com/index/the-next-evolution-of-the-agents-sdk/' },
+  { date: '2026.04.09', tag: 'PROTOCOL', src: 'Linux Foundation', title: 'A2A Protocol Adoption', body: 'Over 150 organizations supporting A2A; enterprise production deployments across cloud platforms.', url: 'https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year' },
+  { date: '2026.04.08', tag: 'PROTOCOL', src: 'MCP', title: 'MCP maintainer team expands', body: 'Clare Liguori joined the core maintainer group and Den Delimarsky became a lead maintainer, expanding protocol governance capacity.', url: 'https://blog.modelcontextprotocol.io/posts/2026-04-08-maintainer-update/' },
+  { date: '2026.04.08', tag: 'FRAMEWORK', src: 'Anthropic', title: 'Claude Managed Agents', body: 'Engineering describes decoupling the model-facing harness from execution infrastructure through stable interfaces for long-running agents.', url: 'https://www.anthropic.com/research/managed-agents' },
+  { date: '2026.03.30', tag: 'FRAMEWORK', src: 'Anthropic', title: 'Claude Code release history', body: 'Historical feed date retained pending verification. Consult the official release notes for version-specific changes; earlier aggregate performance claims are not verified.', url: 'https://support.claude.com/en/articles/12138966-release-notes' },
+  { date: '2026.03.09', tag: 'PROTOCOL', src: 'Model Context Protocol', title: 'MCP 2026 Roadmap', body: 'Transport scalability, agent communication, governance maturation, and enterprise readiness priorities.', url: 'https://blog.modelcontextprotocol.io/posts/2026-mcp-roadmap/' },
+  { date: '2026.02.24', tag: 'FRAMEWORK', src: 'Google', title: 'Opal Agent Step', body: 'Google Labs added an agent step that chooses models and tools dynamically based on a workflow objective.', url: 'https://blog.google/innovation-and-ai/models-and-research/google-labs/opal-agent/' },
+  { date: '2026.02.24', tag: 'FRAMEWORK', src: 'LangChain', title: 'LangGraph MCP Integration', body: 'Historical feed date retained pending verification. The former announcement redirects to the LangSmith changelog; consult the official integration documentation for current MCP behavior.', url: 'https://docs.langchain.com/langsmith/changelog' },
+  { date: '2026.01.27', tag: 'MODEL', src: 'Google', title: 'Agentic Vision in Gemini 3 Flash', body: 'Historical model update: visual reasoning combines with code execution for iterative image inspection.', url: 'https://blog.google/innovation-and-ai/technology/developers-tools/agentic-vision-gemini-3-flash/' },
 ];
 
 const archiveEl = document.getElementById('archive-feed');
 
+// The feed is newest first; create one section and navigation link per month.
+const monthNav = document.createElement('nav');
+monthNav.setAttribute('aria-label', 'Archive months');
+archiveEl.before(monthNav);
+const monthSections = new Map();
+
 ARCHIVE_FEED.forEach(item => {
+  const month = item.date.slice(0, 7).replace('.', '-');
+  if (!monthSections.has(month)) {
+    const section = document.createElement('section');
+    section.id = `archive-${month}`;
+    const heading = document.createElement('h2');
+    heading.className = 'news-title';
+    heading.id = `heading-${month}`;
+    heading.textContent = month;
+    section.setAttribute('aria-labelledby', heading.id);
+    section.appendChild(heading);
+    archiveEl.appendChild(section);
+    monthSections.set(month, section);
+
+    if (monthNav.childNodes.length) monthNav.append(' · ');
+    const monthLink = document.createElement('a');
+    monthLink.className = 'news-link';
+    monthLink.href = `#${section.id}`;
+    monthLink.textContent = month;
+    monthNav.appendChild(monthLink);
+  }
+
   const itemEl = document.createElement('div');
   itemEl.className = 'news-item';
-  const linkHTML = item.url ? `<a href="${item.url}" target="_blank" class="news-link">Read more →</a>` : '';
+  const linkHTML = item.url ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="news-link">Read more →</a>` : '';
   itemEl.innerHTML = `
     <div class="news-date">${item.date}</div>
     <div class="news-content">
@@ -230,7 +272,7 @@ ARCHIVE_FEED.forEach(item => {
       ${linkHTML}
     </div>
   `;
-  archiveEl.appendChild(itemEl);
+  monthSections.get(month).appendChild(itemEl);
 });
 </script>
 
