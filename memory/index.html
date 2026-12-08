@@ -462,12 +462,12 @@ function drawStatelessAgent(){
 function drawFourRings(){
   const svg=d3.select('#main-svg');
   const {w,h}=getSize(svg.node()); const g=svg.append('g');
-  const cx=w/2, cy=h/2+10;
+  const cx=w*.31, cy=h/2+10, labelX=w*.625;
   const rings=[
-    {r:52, color:C.blue,  label:'In-Context', sub:'fast · ephemeral', latency:'< 1ms'},
-    {r:100,color:C.green, label:'Semantic', sub:'fuzzy · persistent', latency:'~50ms'},
-    {r:148,color:C.purple,label:'Episodic', sub:'interaction-specific', latency:'~100ms'},
-    {r:192,color:C.orange,label:'Procedural', sub:'baked in · durable', latency:'~0ms*'},
+    {r:39, color:C.blue,  label:'In-Context', sub:'fast · ephemeral', latency:'< 1ms'},
+    {r:75, color:C.green, label:'Semantic', sub:'fuzzy · persistent', latency:'~50ms'},
+    {r:111,color:C.purple,label:'Episodic', sub:'interaction-specific', latency:'~100ms'},
+    {r:144,color:C.orange,label:'Procedural', sub:'baked in · durable', latency:'~0ms*'},
   ];
   rings.forEach((ring,i)=>{
     const rg=g.append('g').style('opacity',0);
@@ -475,16 +475,17 @@ function drawFourRings(){
     rg.append('circle').attr('cx',cx).attr('cy',cy).attr('r',ring.r)
       .attr('fill','none').attr('stroke',ring.color).attr('stroke-width',1.8)
       .attr('stroke-dasharray',i===0?'none':'6,3');
-    // Label on right side of ring
-    const lx=cx+ring.r+6;
-    const ly=cy - (rings.length/2 - i)*30;
-    rg.append('line').attr('x1',cx+ring.r).attr('y1',cy).attr('x2',lx+2).attr('y2',ly)
+    const labelY=cy+(i-(rings.length-1)/2)*60;
+    const angle=Math.atan2(labelY-cy,labelX-cx);
+    rg.append('line')
+      .attr('x1',cx+ring.r*Math.cos(angle)).attr('y1',cy+ring.r*Math.sin(angle))
+      .attr('x2',labelX-6).attr('y2',labelY)
       .attr('stroke',ring.color).attr('stroke-width',1).style('opacity',.5);
     const ringLabelSize=responsiveFontSize(11,10,12);
     const ringSubSize=responsiveFontSize(9.5,9,10.5);
-    rg.append('text').attr('x',lx+6).attr('y',ly-3).attr('fill',ring.color)
+    rg.append('text').attr('x',labelX).attr('y',labelY-4).attr('fill',ring.color)
       .attr('font-size',ringLabelSize).attr('font-family','Courier New').text(ring.label);
-    rg.append('text').attr('x',lx+6).attr('y',ly+11).attr('fill',C.dim)
+    rg.append('text').attr('x',labelX).attr('y',labelY+18).attr('fill',C.dim)
       .attr('font-size',ringSubSize).attr('font-family','Courier New').text(ring.sub);
   });
   // Center dot
@@ -552,10 +553,10 @@ function drawContextWindow(){
   const svg=d3.select('#main-svg2');
   const {w,h}=getSize(svg.node()); const g=svg.append('g');
   const cx=w/2;
-  const barY=h*0.35, barH=54, barW=w-80, bx=40;
+  const barY=h*.30, barH=48, barW=w-80, bx=40;
 
   // Window label
-  lbl(g,cx,barY-28,'Context Window — 128k tokens',C.text,13,0);
+  lbl(g,cx,barY-64,'Context Window — 128k tokens',C.text,13,0);
 
   // Segments
   const segs=[
@@ -573,16 +574,14 @@ function drawContextWindow(){
     sg.append('rect').attr('x',xCur).attr('y',barY).attr('width',sw).attr('height',barH)
       .attr('fill',seg.color+'22').attr('stroke',seg.color).attr('stroke-width',1.2)
       .attr('rx',i===0?6:i===segs.length-1?6:0);
-    if(sw>50){
-      sg.append('text').attr('x',xCur+sw/2).attr('y',barY+20).attr('text-anchor','middle')
-        .attr('fill',seg.color).attr('font-size',10).attr('font-family','Courier New').text(seg.label);
-      sg.append('text').attr('x',xCur+sw/2).attr('y',barY+36).attr('text-anchor','middle')
-        .attr('fill',C.dim).attr('font-size',9).attr('font-family','Courier New').text(seg.sub);
-    }
-    // Percentage label below
-    if(sw>40){
-      lbl(g,xCur+sw/2,barY+barH+18,Math.round(seg.pct*100)+'%',seg.color,10,i*120+400);
-    }
+    // Keep long labels out of the narrow segments of the proportional bar.
+    const labelX=bx+(i%2)*w*.46;
+    const labelY=barY+barH+46+Math.floor(i/2)*64;
+    sg.append('text').attr('x',labelX).attr('y',labelY)
+      .attr('fill',seg.color).attr('font-size',10).attr('font-family','Courier New')
+      .text(`${seg.label} · ${Math.round(seg.pct*100)}%`);
+    sg.append('text').attr('x',labelX).attr('y',labelY+24)
+      .attr('fill',C.dim).attr('font-size',9).attr('font-family','Courier New').text(seg.sub);
     xCur+=sw;
   });
 
@@ -594,19 +593,21 @@ function drawContextWindow(){
 
   // Fill gauge
   const fillPct=1-segs[segs.length-1].pct;
-  lbl(g,cx,barY+barH+42,`${Math.round(fillPct*100)}% used`,C.orange,13,800);
+  lbl(g,w*.69,barY+barH+181,`${Math.round(fillPct*100)}% used`,C.orange,13,800);
 
   // Overflow warning
   const warnG=g.append('g').style('opacity',0);
   warnG.transition().delay(1200).duration(500).style('opacity',1);
-  warnG.append('rect').attr('x',cx-110).attr('y',h-80).attr('width',220).attr('height',36)
+  warnG.append('rect').attr('x',cx-160).attr('y',h-80).attr('width',320).attr('height',52)
     .attr('rx',6).attr('fill',C.red+'15').attr('stroke',C.red).attr('stroke-width',1.2);
   const warnSize=responsiveFontSize(11,10,12);
-  warnG.append('text').attr('x',cx).attr('y',h-58).attr('text-anchor','middle')
-    .attr('fill',C.red).attr('font-size',warnSize).attr('font-family','Courier New').text('overflow → oldest context evicted first');
+  const warning=warnG.append('text').attr('text-anchor','middle').attr('data-autofit','off')
+    .attr('fill',C.red).attr('font-size',warnSize).attr('font-family','Courier New');
+  warning.append('tspan').attr('x',cx).attr('y',h-59).text('Overflow evicts the');
+  warning.append('tspan').attr('x',cx).attr('y',h-37).text('oldest context first');
 
   // Priority arrow
-  lbl(g,cx,barY-10,'← higher priority',C.dim,9,1400);
+  lbl(g,cx,barY-23,'← higher priority',C.dim,9,1400);
 }
 
 function drawHistoryStrategies(){
@@ -1106,8 +1107,7 @@ function tryHeroAnim() {
 tryHeroAnim();
 
 // ── INTERSECTION OBSERVER ─────────────────────────────────────────────────────
-const steps=document.querySelectorAll('.step');
-const obs=new IntersectionObserver(entries=>{
+function onStepIntersections(entries){
   entries.forEach(e=>{
     if(e.isIntersecting){
       e.target.classList.add('active');
@@ -1116,8 +1116,7 @@ const obs=new IntersectionObserver(entries=>{
       e.target.classList.remove('active');
     }
   });
-},{threshold:.42,rootMargin:'-12% 0px -34% 0px'});
-steps.forEach(s=>obs.observe(s));
+}
 
 function tryInitUI() {
   if (typeof d3 === 'undefined' || typeof initSharedUI === 'undefined') {
@@ -1125,6 +1124,7 @@ function tryInitUI() {
     return;
   }
   initSharedUI(renderStep);
+  observeGuideSteps(onStepIntersections);
 }
 tryInitUI();
 window.addEventListener('load',()=>{

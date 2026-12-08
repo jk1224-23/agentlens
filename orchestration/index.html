@@ -1553,7 +1553,9 @@ function pickStepFromViewport(){
   // Desktop: trigger a bit above center so the sticky panel switches when the
   // new pattern card meaningfully enters view. Mobile: use a lower line since
   // the sticky viz occupies more vertical space.
-  const triggerY=window.innerWidth<=768 ? window.innerHeight*0.58 : window.innerHeight*0.36;
+  const stacked=window.innerWidth<=768
+    && !window.matchMedia('(min-width:481px) and (orientation:landscape)').matches;
+  const triggerY=window.innerHeight*(stacked ? .58 : .36);
 
   let fallbackStep=+stepEls[0].dataset.step;
   let bestDistance=Infinity;
@@ -1582,18 +1584,16 @@ function queueViewportSync(){
   });
 }
 
-window.addEventListener('scroll',queueViewportSync,{passive:true});
-window.addEventListener('resize',queueViewportSync);
 window.addEventListener('load',()=>{
   const params=new URLSearchParams(window.location.search);
-  const stepParam=Number(params.get('step'));
-  if(Number.isFinite(stepParam)&&stepParam>=0){
-    const target=document.querySelector(`.step[data-step="${stepParam}"]`);
-    if(target){
-      window.scrollTo(0,target.getBoundingClientRect().top+window.scrollY-120);
-    }
+  const stepParam=params.get('step');
+  if(!stepParam?.trim())return;
+  const step=Number(stepParam);
+  if(!Number.isInteger(step)||step<0)return;
+  const target=stepEls.find(el=>Number(el.dataset.step)===step);
+  if(target){
+    window.scrollTo(0,target.getBoundingClientRect().top+window.scrollY-120);
   }
-  queueViewportSync();
 });
 
 function tryInitUI() {
@@ -1602,6 +1602,9 @@ function tryInitUI() {
     return;
   }
   initSharedUI(transitionTo);
+  window.addEventListener('scroll',queueViewportSync,{passive:true});
+  window.addEventListener('resize',queueViewportSync);
+  queueViewportSync();
   // ── HERO BACKGROUND ───────────────────────────────────────────────────────
   startHeroNetworkAnimation({
     selector:'#hero-bg',

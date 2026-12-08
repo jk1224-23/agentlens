@@ -626,25 +626,14 @@ function startHeroNetworkAnimation({
     .attr('stroke-width',.5)
     .style('display','none');
 
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const heroEl=document.getElementById('hero');
+  let heroVisible=!heroEl;
   let rafId=0;
-  let running=true;
   let lastTs=0;
   const frameMs=1000/Math.max(12,fps);
 
-  function tick(ts){
-    if(!running)return;
-    if(ts-lastTs<frameMs){
-      rafId=requestAnimationFrame(tick);
-      return;
-    }
-    lastTs=ts;
-    nodes.forEach(n=>{
-      n.x+=n.vx; n.y+=n.vy;
-      if(n.x<0||n.x>width)n.vx*=-1;
-      if(n.y<0||n.y>height)n.vy*=-1;
-    });
-    circles.attr('cx',d=>d.x).attr('cy',d=>d.y);
-
+  function drawLinks(){
     lineEls.each(function(d){
       const na=nodes[d.a],nb=nodes[d.b];
       const dx=na.x-nb.x,dy=na.y-nb.y;
@@ -661,42 +650,84 @@ function startHeroNetworkAnimation({
         this.style.display='none';
       }
     });
+  }
+
+  function tick(ts){
+    if(reducedMotion.matches){
+      stop();
+      return;
+    }
+    if(ts-lastTs>=frameMs){
+      lastTs=ts;
+      nodes.forEach(n=>{
+        n.x+=n.vx; n.y+=n.vy;
+        if(n.x<0||n.x>width)n.vx*=-1;
+        if(n.y<0||n.y>height)n.vy*=-1;
+      });
+      circles.attr('cx',d=>d.x).attr('cy',d=>d.y);
+      drawLinks();
+    }
     rafId=requestAnimationFrame(tick);
   }
 
   function stop(){
-    running=false;
-    if(rafId)cancelAnimationFrame(rafId);
+    cancelAnimationFrame(rafId);
+    rafId=0;
   }
 
-  function onVisibility(){
-    if(document.hidden){
-      if(rafId)cancelAnimationFrame(rafId);
-      return;
-    }
-    if(running){
+  function updateAnimation(){
+    if(document.hidden||!heroVisible||reducedMotion.matches){
+      stop();
+    }else if(!rafId){
       lastTs=0;
       rafId=requestAnimationFrame(tick);
     }
   }
 
-  document.addEventListener('visibilitychange',onVisibility);
-  rafId=requestAnimationFrame(tick);
-
-  const heroEl=document.getElementById('hero');
+  drawLinks();
+  document.addEventListener('visibilitychange',updateAnimation);
+  reducedMotion.addEventListener('change',updateAnimation);
   let heroObs=null;
   if(heroEl){
     heroObs=new IntersectionObserver(entries=>{
-      if(!entries[0].isIntersecting)stop();
+      heroVisible=entries[0].isIntersecting;
+      updateAnimation();
     },{threshold:0});
     heroObs.observe(heroEl);
+  }else{
+    updateAnimation();
   }
 
   return ()=>{
     stop();
-    document.removeEventListener('visibilitychange',onVisibility);
+    document.removeEventListener('visibilitychange',updateAnimation);
+    reducedMotion.removeEventListener('change',updateAnimation);
     if(heroObs)heroObs.disconnect();
   };
+}
+
+// On landscape layouts, use a reading line based on viewport height.
+// Percentage root margins resolve against width and can collapse on short screens.
+function observeGuideSteps(onIntersection){
+  const steps=document.querySelectorAll('.step');
+  const landscape=window.matchMedia('(min-width:481px) and (max-width:1024px) and (orientation:landscape)');
+  let observer, readingHeight;
+
+  function observe(){
+    const height=landscape.matches?document.documentElement.clientHeight:0;
+    if(height===readingHeight)return;
+    readingHeight=height;
+    observer?.disconnect();
+    const line=Math.round(height*.45);
+    const options=height
+      ? {threshold:0,rootMargin:`-${line}px 0px -${height-line-1}px 0px`}
+      : {threshold:.42,rootMargin:'-12% 0px -34% 0px'};
+    observer=new IntersectionObserver(onIntersection,options);
+    steps.forEach(step=>observer.observe(step));
+  }
+
+  observe();
+  window.addEventListener('resize',observe,{passive:true});
 }
 
 // ── SHARED UI (call once, pass the page's renderStep function) ────────────────

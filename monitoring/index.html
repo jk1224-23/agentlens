@@ -366,7 +366,7 @@ function renderStep(n){
   }
 }
 
-const obs=new IntersectionObserver(entries=>{
+function onStepIntersections(entries){
   entries.forEach(e=>{
     if(e.isIntersecting){
       e.target.classList.add('active');
@@ -379,9 +379,7 @@ const obs=new IntersectionObserver(entries=>{
       e.target.classList.remove('active');
     }
   });
-},{threshold:.42,rootMargin:'-12% 0px -34% 0px'});
-
-document.querySelectorAll('.step').forEach(el=>obs.observe(el));
+}
 
 window.addEventListener('load',()=>{
   if(activeStep===-1){activeStep=0;renderStep(0);}
@@ -393,6 +391,7 @@ function tryInitUI() {
     return;
   }
   initSharedUI(renderStep);
+  observeGuideSteps(onStepIntersections);
   startHeroNetworkAnimation({selector:'#hero-bg',width:1400,height:900,nodeCount:18,linkDistance:150,fps:28,palette:[C.yellow,C.orange,C.blue,C.purple]});
 }
 tryInitUI();

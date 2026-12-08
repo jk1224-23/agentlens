@@ -116,7 +116,7 @@
     }
     if (!raw) return;
 
-    const sig = raw + '|' + Math.round(maxW) + '|' + Math.round(maxH);
+    const sig = [raw, Math.round(maxW), Math.round(maxH), textEl.getAttribute('x'), textEl.getAttribute('y')].join('|');
     if (textEl.dataset.autofitSig === sig) return;
 
     let startFont = parseFloat(textEl.dataset.autofitOrigFont);
@@ -237,8 +237,8 @@
       if (bb.height < needed || bb.width < MIN_FONT * 4) {
         texts.forEach((t, i) => {
           if (i === 0) {
-            t.setAttribute('y', bb.y + bb.height / 2);
-            delete t.dataset.autofitSig;
+            const center = String(bb.y + bb.height / 2);
+            if (t.getAttribute('y') !== center) t.setAttribute('y', center);
             fitTextToBox(t, bb);
           } else {
             // remember original visibility once, so resize back can restore it
@@ -265,8 +265,8 @@
       texts.forEach((t, i) => {
         const slice = { x: bb.x, y: bb.y + i * sliceH,
                          width: bb.width, height: sliceH };
-        t.setAttribute('y', slice.y + sliceH / 2);
-        delete t.dataset.autofitSig;
+        const center = String(slice.y + sliceH / 2);
+        if (t.getAttribute('y') !== center) t.setAttribute('y', center);
         fitTextToBox(t, slice);
       });
     }
@@ -276,20 +276,27 @@
 
   // ── debounced observer ─────────────────────────────────────────────────
   const pending = new WeakMap();
+  const observers = new WeakMap();
   function schedule(svg) {
     if (pending.has(svg)) return;
     pending.set(svg, setTimeout(() => {
-      pending.delete(svg); autofitSvg(svg);
+      pending.delete(svg);
+      autofitSvg(svg);
+      // Fitting measures and rewrites SVG text synchronously. Its own writes
+      // must not trigger another fit of the same scene.
+      observers.get(svg)?.takeRecords();
     }, DEBOUNCE_MS));
   }
   function watch(svg) {
     if (svg.dataset.autofitWatched === '1') return;
     svg.dataset.autofitWatched = '1';
-    schedule(svg);
-    new MutationObserver(() => schedule(svg)).observe(svg, {
+    const observer = new MutationObserver(() => schedule(svg));
+    observers.set(svg, observer);
+    observer.observe(svg, {
       childList: true, subtree: true, characterData: true, attributes: true,
       attributeFilter: ['x','y','width','height','d','points','r','rx','ry','font-size']
     });
+    schedule(svg);
   }
   function watchAll() { document.querySelectorAll('svg').forEach(watch); }
 
