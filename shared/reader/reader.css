@@ -135,3 +135,100 @@ details .exercise{padding-bottom:20px}
 .exercise[data-example="memory-rings"] .choice div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .exercise[data-example="memory-rings"] .choice button{padding-inline:4px}
 @media(max-height:570px){.reader .demo{position:static}}
+
+/* Guide and example directory */
+.learning,.library-tabs{scroll-margin-top:18px}
+.library-tabs{display:flex;gap:28px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.library-tabs a{display:flex;align-items:center;gap:9px;padding:10px 2px 14px;font-size:1.13rem;font-weight:670;letter-spacing:-.025em;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.library-tabs a:hover,.library-tabs a[aria-current]{color:var(--action);text-decoration:none;border-color:currentColor}
+.library-tabs span{font-size:.82rem;line-height:1.6;padding:0 7px;border-radius:7px;background:var(--line);font-variant-numeric:tabular-nums}
+.library-tabs [aria-current] span{color:var(--sheet);background:var(--action)}
+.example-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,30%);gap:12px}
+.search-examples{position:relative;display:flex;align-items:center}
+.search-examples svg{position:absolute;left:15px;pointer-events:none;color:var(--muted)}
+.example-filters input,.example-filters select{background:var(--sheet);border:1px solid var(--line);border-radius:11px;min-width:0;width:100%;font:inherit;line-height:1.4;padding:12px 14px;color:var(--ink);height:48px}
+.example-filters input{padding-left:44px}
+.example-filters input::placeholder{color:var(--muted);opacity:1}
+.example-filters select{cursor:pointer}
+.match-count{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:.93rem;color:var(--muted)}
+.match-count button{padding:4px 0 4px 10px;border:none;color:var(--action)}
+.example-card{background:var(--sheet);border:1px solid var(--line);color:var(--ink);padding:20px;border-radius:16px;position:relative;scroll-margin-top:16px;min-width:0}
+.example-card:hover,.example-card:focus-visible{border-color:var(--action);text-decoration:none;box-shadow:0 6px 20px #1025460c}
+.example-card:hover h3,.example-card:focus-visible h3{color:var(--action)}
+.example-guide{display:block;color:var(--green);font-size:.85rem;font-weight:660;margin-right:38px}
+.example-card h3{font-size:1.19rem;line-height:1.28;letter-spacing:-.025em;margin:13px 0 5px}
+.example-card p{font-size:1rem;line-height:1.44;margin:0;color:var(--muted)}
+.play-icon{position:absolute;top:14px;right:16px;display:grid;place-items:center;color:var(--action);background:var(--soft);width:32px;height:32px;border-radius:50%}
+.no-matches{background:var(--sheet);text-align:center;padding:28px 16px;border-radius:14px}
+.no-matches h3{margin:0 0 6px}.no-matches p{color:var(--muted);margin:0}
+
+/* The pager stays in reach while scrolling. */
+#directory{gap:7px}
+.sub{position:sticky;top:0;z-index:3}
+.skip:focus{z-index:4}
+.line .num{display:inline-block;white-space:nowrap;margin-right:6px}
+.line .previous,.line .next{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:9px;padding:8px 12px;min-height:42px;font-weight:630;font-size:.93rem;white-space:nowrap}
+.line .previous{border:1px solid var(--line);color:var(--ink)}
+.line .previous:hover,.line .next:hover{background:var(--action);color:var(--sheet);text-decoration:none}
+.position{position:absolute;height:2px;bottom:-1px;left:0;background:var(--action)}
+.back-results{font-size:1.02rem;font-weight:640;line-height:1.35;padding:10px 0}
+.open-guide{display:block;font-weight:590;margin-top:14px}
+.rail{position:sticky;top:86px;max-height:calc(100dvh - 106px);overflow-y:auto;scrollbar-width:thin}
+.reader .demo{top:86px}
+:root{scroll-padding-top:76px}
+:root:has(main.home){scroll-padding-top:0}
+#contents{overflow:hidden}
+#list{position:relative;max-height:min(60dvh,calc(92dvh - 145px));overscroll-behavior:contain}
+.browse-modes{display:flex;gap:4px;margin:10px 15px 0;background:var(--tint);border-radius:11px;padding:4px}
+.browse-modes button{flex:1;border:none;font-size:.94rem;color:var(--muted);padding:7px 9px}
+.browse-modes [aria-pressed=true]{background:var(--sheet);color:var(--action);box-shadow:0 1px 4px #0e23441f}
+@media(max-width:840px){
+ .library-tabs{gap:20px}
+ .line .previous,.line .next{padding:7px 9px}
+}
+@media(max-width:740px){
+ .line .previous span,.line .next span{display:none}
+ .line .previous,.line .next{min-width:42px;min-height:42px;padding:0}
+ .line .select{min-width:0}
+ .line .select svg{flex-shrink:0}
+ .back-results{font-size:.94rem}
+ .example-filters{grid-template-columns:minmax(0,1fr);gap:8px}
+ .library-tabs{gap:18px;margin-bottom:14px}
+ .library-tabs a{font-size:1rem;gap:6px;padding:9px 0 11px}
+ .example-card{padding:16px}
+ .examples-grid{gap:10px}
+ .example-card h3{margin-top:9px;font-size:1.13rem}
+ .play-icon{top:11px;right:13px;width:29px;height:29px}
+ :root{scroll-padding-top:66px}
+}
+@media(max-width:550px){
+ .mast:has(.tools a){flex-wrap:wrap;gap:3px;padding-block:10px 3px}
+ .mast:has(.tools a) .brand{flex:1 0 100%;width:100%;white-space:nowrap}
+ .mast:has(.tools a) .tools{flex:1 0 100%;gap:17px;margin:0;justify-content:flex-start}
+ .mast:has(.tools a) .tools a{display:inline-flex;align-items:center;min-height:40px;font-size:.9rem}
+ .mast:has(.tools a) #theme{margin-left:auto}
+ .browse-modes{margin:8px 8px 0;gap:2px}
+ .browse-modes button{font-size:.84rem;padding:6px 3px}
+ .library-tabs{justify-content:flex-start;gap:18px}
+ .library-tabs a{font-size:.96rem}
+ .library-tabs span{font-size:.78rem;padding:0 6px}
+ .hero-actions{font-size:.97rem;gap:14px}
+}
+@media(max-width:379px){
+ .library-tabs{gap:10px}
+ .library-tabs a{font-size:.84rem;gap:4px}
+ .library-tabs span{font-size:.735rem;padding:0 5px}
+ .line{gap:5px}
+ .line .num{font-size:.78rem}
+ .line .previous,.line .next{min-width:38px}
+ #directory{gap:4px}
+ #directory svg{display:none}
+ .browse-modes button{font-size:.79rem}
+ .hero-actions{font-size:.9rem;gap:12px}
+}
+@media(max-height:500px){
+ .sub{position:relative}
+ .rail{position:static;max-height:none}
+ .reader .demo{position:static}
+ :root{scroll-padding-top:0}
+}

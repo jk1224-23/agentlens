@@ -4,7 +4,9 @@ Nine visual guides with 147 lessons about building and operating AI agents. Star
 
 ## Try a lesson
 
-Open [the guide catalog](https://jk1224-23.github.io/agents-layer-by-layer/) and choose **All lessons** inside any guide. The 25 interactive examples carry a **Try it** label. Simulations use fictional data and make no external requests.
+Open [Interactive examples](https://jk1224-23.github.io/agents-layer-by-layer/#examples) to search all 25 examples or filter by guide. **Previous** and **Next** follow the filtered list. **Back to examples** restores the filters and returns to the current card. **Open in guide** switches to the full lesson sequence.
+
+In the reader, choose **Browse** to jump to another lesson, guide or example. Interactive lessons carry a **Try it** label. Simulations use fictional data and make no external requests.
 
 - [Tool use](https://jk1224-23.github.io/agents-layer-by-layer/orchestration/#tool-use) follows a request through an ownership check.
 - [Prompt injection](https://jk1224-23.github.io/agents-layer-by-layer/safety/#prompt-injection) separates document text from permission to act.
@@ -30,6 +32,10 @@ Open http://localhost:8000/. The shared React reader and D3 illustrations are bu
 - The reader regression workflow checks all 147 lessons at five viewport sizes in both themes. It checks the diagrams for overlapping labels and exercises the interactive controls.
 
 The nine guides retain their original sequence. On a lesson, use the directory or previous/next lesson links. The orchestration guide additionally supports browsing the ten orchestration patterns independently.
+
+## Keeping the example directory current
+
+After changing guide names, lesson order or example metadata, run `node scripts/index-examples.js` and commit the updated index. The site serves a lightweight directory without fetching the nine full guides. The regression workflow checks the index against the source lessons.
 
 ## Bookmark compatibility
 

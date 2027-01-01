@@ -94,51 +94,149 @@ function splitBody(l){
  if(first?.tagName!=='P')return {lead:'',rest:l.body};
  const lead=first.outerHTML;first.remove();return {lead,rest:t.innerHTML};
 }
+// Only links opened from the examples list use its filtered reading order.
+// Normal lesson links and the ten-pattern tour retain their original sequences.
+function navigation(l) {
+ const params=new URLSearchParams(location.search);
+ const filters=Directory.filters();
+ const results=params.get('from')==='examples'?Directory.match(filters):[];
+ const current=results.findIndex(item=>item.guide===guide.slug && item.slug===keyOf(l));
+ const example=current>=0;
+ const patternIndex=tour.findIndex(item=>item.id===l.id);
+ const pattern=!example && patternIndex>=0 && guide.slug==='orchestration';
+ const items=example?results:pattern?tour:lessons;
+ const pos=example?current:pattern?patternIndex:lessons.indexOf(l);
+ const unit=example?'example':pattern?'pattern':'lesson';
+ const href=item=>example?'../'+Directory.link(item,filters):'#'+keyOf(item);
+ const directoryLink='../'+Directory.home(filters,keyOf(l));
+ function neighbor(delta){
+  const item=items[pos+delta];
+  if(item)return {href:href(item),label:(delta<0?'Previous ':'Next ')+unit,title:item.name||item.title};
+  if(example)return null;
+  if(pattern)return delta>0?{href:href(items[0]),label:'First pattern',title:items[0].name}:null;
+  const adjacent=GUIDE_INDEX[guide.number-1+delta];
+  if(!adjacent)return delta>0?{href:'../#guides',label:'All guides'}:null;
+  return {label:delta<0?'Previous guide':'Next guide',title:adjacent.title,
+   href:'../'+adjacent.slug+'/'+(delta<0?'#'+adjacent.last:'')};
+ }
+ return {items,pos,unit,example,pattern,href,directoryLink,prev:neighbor(-1),next:neighbor(1)};
+}
+
+function Pager({nav}){
+ function action(item,back){
+  if(!item)return null;
+  const label=item.label+(item.title?' · '+item.title:'');
+  const icon=h('svg',{width:18,height:18,viewBox:'0 0 20 20',fill:'none',stroke:'currentColor',
+    strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
+    h('path',{d:back?'M12 4l-6 6 6 6':'M8 4l6 6-6 6'}));
+  return h('a',{className:back?'previous':'next',href:item.href,'aria-label':label,title:label},
+   back?icon:null,h('span',null,item.label),back?null:icon);
+ }
+ return h('nav',{className:'sub','aria-label':'Navigate by '+nav.unit},h('div',{className:'line'},
+  nav.example?h('a',{className:'back-results',href:nav.directoryLink},'← Back to examples'):
+   h('button',{className:'select','aria-haspopup':'dialog',onClick:()=>openContents(nav.pattern)},guide.title,
+    h('svg',{width:16,height:16,viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:2,'aria-hidden':true},h('path',{d:'M3 6L8 11L13 6'}))),
+  h('span',{className:'num','aria-label':nav.unit+' '+(nav.pos+1)+' of '+nav.items.length},(nav.pos+1)+' / '+nav.items.length),
+  action(nav.prev,true),action(nav.next,false),
+  h('span',{className:'position',style:{width:((nav.pos+1)*100/nav.items.length)+'%'},'aria-hidden':true})));
+}
+
+function Rail({nav}){
+ const active=React.useRef(null);
+ React.useLayoutEffect(()=>{
+  const row=active.current;
+  if(row){
+   const parent=row.parentElement;
+   parent.scrollTop=Math.max(0,row.offsetTop-(parent.clientHeight-row.clientHeight)/2);
+  }
+ },[nav.pos]);
+ return h('nav',{className:'rail','aria-label':nav.example?'Matching examples':guide.title+(nav.pattern?' patterns':' lessons')},
+  h('div',{className:'eyebrow'},nav.example?'Interactive examples':guide.title),
+  nav.items.map((q,i)=>h(React.Fragment,{key:nav.href(q)},
+   !nav.example && phaseStart(q,i)?h('strong',{className:'phase'},q.chapter):null,
+   nav.example && nav.items[i-1]?.guide!==q.guide?h('strong',{className:'phase'},q.title):null,
+   h('a',{href:nav.href(q),ref:i===nav.pos?active:null,'aria-current':i===nav.pos?'page':undefined},
+    h('span',null,numbering(i+1)),q.name||q.title))));
+}
+function ExampleLinks({nav}){
+ return h('nav',{className:'lesson-navigation','aria-label':'Example sequence'},
+  nav.prev?h('a',{href:nav.prev.href},'← Previous example'):null,
+  nav.next?h('a',{href:nav.next.href},'Next example →'):h('a',{href:nav.directoryLink},'Back to examples'));
+}
 function Reader({lesson:l}){
- const p=patterns.find(p=>p.id===l.id),idx=tour.indexOf(p),a=lessons.indexOf(l),copy=splitBody(l);
- const patternNavigation=idx>=0&&guide.slug==='orchestration';
- const seq=patternNavigation?tour:lessons,pos=patternNavigation?idx:a;
- const next=seq[(pos+1)%seq.length];
+ const p=patterns.find(p=>p.id===l.id),a=lessons.indexOf(l),copy=splitBody(l);
+ const nav=navigation(l);
+ const label=nav.example?guide.title+'  /  '+p.name:
+   p?(nav.pattern?'Pattern '+numbering(nav.pos+1)+'  /  ':phaseGuide?l.chapter+'  /  ':'')+p.name:
+   'Lesson '+numbering(a+1)+' of '+lessons.length+(l.chapter?'  /  '+l.chapter:'');
  return h(React.Fragment,null,
- h('div',{className:'sub'},h('div',{className:'line'},
- h('button',{className:'select',onClick:()=>openContents(!!patternNavigation)},guide.title,h('svg',{width:16,height:16,viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:2,'aria-hidden':true},h('path',{d:'M3 6L8 11L13 6'}))),
- h('span',{className:'num'},(pos+1)+' / '+seq.length),
- h('a',{className:'next',href:'#'+keyOf(next)},pos===seq.length-1?(patternNavigation?'First pattern':'First lesson'):(patternNavigation?'Next pattern':'Next lesson')))),
+ h(Pager,{nav}),
  h('main',null,
- h('nav',{className:'rail','aria-label':guide.title+(patternNavigation?' patterns':' lessons')},
-  h('div',{className:'eyebrow'},guide.title),...seq.map((q,i)=>h(React.Fragment,{key:keyOf(q)},
-   phaseStart(q,i)?h('strong',{className:'phase'},q.chapter):null,
-   h('a',{href:'#'+keyOf(q),'aria-current':q.id===l.id?'page':undefined},h('span',null,numbering(i+1)),q.name||q.title)))),
+ h(Rail,{nav}),
  h('article',{id:'lesson',tabIndex:-1,className:p?'reader':'reader reading'},
- h('div',{className:'intro'},h('div',{className:'eyebrow'},p?(patternNavigation?'Pattern '+numbering(idx+1)+'  /  ':phaseGuide?l.chapter+'  /  ':'')+p.name:'Lesson '+numbering(a+1)+' of '+lessons.length+(l.chapter?'  /  '+l.chapter:'')),h('h1',null,p?p.question:l.title),p?h('p',null,p.what):h('div',{className:'lead-copy',dangerouslySetInnerHTML:{__html:copy.lead}})),
+ h('div',{className:'intro'},h('div',{className:'eyebrow'},label),h('h1',null,p?p.question:l.title),p?h('p',null,p.what):h('div',{className:'lead-copy',dangerouslySetInnerHTML:{__html:copy.lead}})),
  p?.exercise?h(Exercise,{p}):p?h(Example,{p}):h(OriginalVisual,{lesson:l}),
  h('div',{className:'deep'},
  ['least-privilege','retrieve-memory'].includes(p?.slug)?detail('Try a different policy',h(Exercise,{p,compact:true})):null,
  p?detail('When to use it',h('p',null,p.when)):null,p?detail('What can go wrong?',h('p',null,p.watch)):null,
  p?detail('Read the full lesson',source(l)):h('div',{className:'original',dangerouslySetInnerHTML:{__html:copy.rest}}),
- h('nav',{className:'lesson-navigation','aria-label':'Original lesson sequence'},a>0?h('a',{href:'#'+keyOf(lessons[a-1])},'← Previous lesson'):h('span',null),a<lessons.length-1?h('a',{href:'#'+keyOf(lessons[a+1])},'Next lesson →'):h('a',{href:guide.next?'../'+guide.next+'/':'../'},guide.next?'Next guide →':'All guides')),
+ nav.example?h(ExampleLinks,{nav}):h('nav',{className:'lesson-navigation','aria-label':'Original lesson sequence'},a>0?h('a',{href:'#'+keyOf(lessons[a-1])},'← Previous lesson'):h('span',null),a<lessons.length-1?h('a',{href:'#'+keyOf(lessons[a+1])},'Next lesson →'):h('a',{href:guide.next?'../'+guide.next+'/':'../'},guide.next?'Next guide →':'All guides')),
+ nav.example?h('a',{className:'open-guide',href:'./#'+keyOf(l)},'Open in '+guide.title+' →'):null,
  p?h('button',{className:'anim',onClick:()=>play(l)},h('svg',{width:19,height:19,viewBox:'0 0 20 20','aria-hidden':true},h('path',{d:'M4 2L17 10 4 18Z',fill:'currentColor'})),'Play original animation'):null))));
 }
 const directory=by('contents'),animation=by('animation'),scene=by('scene'),list=by('list');
+const modes=document.createElement('div');
+modes.className='browse-modes';
+modes.setAttribute('role','group');
+modes.setAttribute('aria-label','Browse by');
+list.before(modes);
 function openContents(only){
- by('ctitle').textContent=only?guide.title+' examples':'All '+lessons.length+' lessons';
- list.replaceChildren();
- list.setAttribute('aria-label',guide.title+(only?' examples':' lessons'));
- (only?tour:lessons).forEach((item,i)=>{
- if(phaseStart(item,i)){
-  const heading=document.createElement('h3');
-  heading.className='phase'; heading.textContent=item.chapter; list.append(heading);
+ const current=identify();
+ const tabs=only?['Patterns','Lessons','Guides','Examples']:['Lessons','Guides','Examples'];
+ function show(mode){
+  const allGuides=mode==='Guides',examples=mode==='Examples',patternsOnly=mode==='Patterns';
+  const items=allGuides?GUIDE_INDEX:examples?Directory.examples:patternsOnly?tour:lessons;
+  const title=allGuides?'All guides':examples?'Interactive examples':guide.title+(patternsOnly?' patterns':' lessons');
+  by('ctitle').textContent=allGuides||examples?title:guide.title;
+  list.setAttribute('aria-label',title);
+  for(const b of modes.children)b.setAttribute('aria-pressed',String(b.textContent===mode));
+  list.replaceChildren();
+  const exitExamples=new URLSearchParams(location.search).get('from')==='examples';
+  items.forEach((item,i)=>{
+   const heading=examples && items[i-1]?.guide!==item.guide?item.title:
+     mode==='Lessons' && phaseStart(item,i)?item.chapter:null;
+   if(heading){
+    const group=document.createElement('h3');
+    group.className='phase';group.textContent=heading;list.append(group);
+   }
+   const a=document.createElement('a');
+   const local=mode==='Lessons'||patternsOnly;
+   const key=local?keyOf(item):item.slug;
+   a.href=allGuides?'../'+item.slug+'/':examples?'../'+Directory.link(item):
+     (exitExamples?'./':'')+'#'+key;
+   a.textContent=numbering(i+1)+'   '+(item.name||item.title);
+   const badge=allGuides?item.count+' lessons':
+    mode==='Lessons' && patterns.some(p=>p.id===item.id)?'Try it':'';
+   if(badge){
+    const tag=document.createElement('span');
+    tag.className='try-label';tag.textContent=badge;a.append(tag);
+   }
+   if(allGuides?item.slug===guide.slug:examples?item.guide===guide.slug && key===keyOf(current):item.id===current.id)
+    a.setAttribute('aria-current','page');
+   a.onclick=()=>directory.close();
+   list.append(a);
+  });
+  list.scrollTop=0;
+  const selected=list.querySelector('[aria-current]');
+  if(selected)list.scrollTop=Math.max(0,selected.offsetTop-list.clientHeight/2);
  }
- const a=document.createElement('a');a.href='#'+keyOf(item);
- a.textContent=numbering(i+1)+'   '+(only?item.name:item.title);
- if(!only && patterns.some(p=>p.id===item.id)){
-  const tag=document.createElement('span');
-  tag.className='try-label';tag.textContent='Try it';a.append(tag);
+ modes.replaceChildren();
+ for(const name of tabs){
+  const tab=document.createElement('button');
+  tab.type='button';tab.textContent=name;tab.onclick=()=>show(name);modes.append(tab);
  }
- if(item.id===identify().id)a.setAttribute('aria-current','page');
- a.onclick=()=>directory.close();list.append(a);
- });
- directory.showModal();list.scrollTop=0;
+ if(!directory.open)directory.showModal();
+ show(tabs[0]);
 }
 function stop(){
  killTimers();

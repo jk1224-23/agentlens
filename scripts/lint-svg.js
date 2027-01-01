@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+require('node:child_process').execFileSync(process.execPath, [require.resolve('./index-examples'), '--check']);
 const puppeteer = require('puppeteer');
 const assert = require('node:assert/strict');
 const guides = {orchestration:22, engineering:16, evaluation:15, memory:15, safety:19,
@@ -126,6 +127,50 @@ async function checkExercises(page) {
   }
 }
 
+async function checkDirectory(page) {
+  await page.goto(base+'#examples');
+  await page.waitForSelector('.example-card');
+  const cards = await page.$$eval('.example-card', rows=>rows.map(row=>({
+    url:row.href, title:row.querySelector('p').textContent
+  })));
+  assert.equal(new Set(cards.map(c=>c.url)).size,25);
+  const count = n=>page.waitForFunction(n=>document.querySelectorAll('.example-card').length===n,{},n);
+  await page.select('.example-filters select','memory');
+  await count(4);
+  await page.type('.example-filters input','rings');
+  await count(1);
+  const follow = selector=>Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),page.click(selector)]);
+  await follow('#sample-memory-rings');
+  await page.waitForSelector('.back-results');
+  assert.equal(await page.$eval('.line .num',el=>el.textContent),'1 / 1');
+  await follow('.back-results');
+  await count(1);
+  await page.waitForFunction(()=>document.activeElement.id==='sample-memory-rings');
+  assert.equal(await page.$eval('.example-filters input',el=>el.value),'rings');
+  await page.type('.example-filters input','zzz');
+  await page.waitForSelector('.no-matches');
+  await page.click('.match-count button');
+  await count(25);
+  for (const [i,card] of cards.entries()) {
+    await page.goto(card.url);
+    await page.waitForFunction(title=>document.querySelector('article h1')?.textContent===title,{},card.title);
+    const state=await page.evaluate(()=>({
+      position:document.querySelector('.line .num').textContent,
+      previous:document.querySelector('.line .previous')?.href,
+      next:document.querySelector('.line .next')?.href
+    }));
+    assert.equal(state.position,(i+1)+' / 25');
+    assert.equal(state.previous,cards[i-1]?.url);
+    assert.equal(state.next,cards[i+1]?.url);
+  }
+  await page.click('#directory');
+  await page.click('.browse-modes button:nth-child(2)');
+  assert.equal(await page.$$eval('#list a',a=>a.length),9);
+  await page.click('.browse-modes button:nth-child(3)');
+  assert.equal(await page.$$eval('#list a',a=>a.length),25);
+  await page.keyboard.press('Escape');
+}
+
 (async () => {
   const browser = await puppeteer.launch({headless:true,args:['--no-sandbox']});
   const page = await browser.newPage(), errors = [];
@@ -140,6 +185,10 @@ async function checkExercises(page) {
         await page.evaluate(t=>{if(document.documentElement.dataset.theme!==t) document.querySelector('#theme').click()},theme);
         assert.equal(await page.$$eval('.guide-card',a=>a.length),9);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'catalog overflow');
+        await page.click('.library-tabs a[href="#examples"]');
+        await page.waitForSelector('.example-card');
+        assert.equal(await page.$$eval('.example-card',a=>a.length),25);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'example grid overflow');
         let examples=0;
         for (const [slug,count] of Object.entries(guides)) {
           await page.goto(base+slug+'/');
@@ -154,6 +203,7 @@ async function checkExercises(page) {
       }
     }
     await checkExercises(page);
+    await checkDirectory(page);
     assert.equal(total,1470);
     assert.deepEqual(errors,[]);
     console.log('All 1,470 lesson layouts, diagrams and exercises passed.');
