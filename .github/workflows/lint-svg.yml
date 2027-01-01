@@ -1,44 +1,25 @@
-name: SVG Autofit Lint
-
+name: Reader regression
 on:
   pull_request:
-    paths:
-      - '**.html'
-      - 'shared/viz-utils.js'
-      - 'shared/svg-autofit.js'
-      - 'scripts/lint-svg.js'
-      - 'package.json'
-      - '.github/workflows/lint-svg.yml'
-
+  push:
+    branches: [main]
 jobs:
-  lint:
+  reader:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: Install SVG lint tooling
-        run: npm install --prefix "$RUNNER_TEMP/agentlens-svg-lint" --no-save puppeteer@24.31.0
-
-      - name: Start HTTP server
-        run: |
-          python3 -m http.server 8000 > /tmp/server.log 2>&1 &
-          echo $! > /tmp/server.pid
-          sleep 2
-
-      - name: Lint SVG autofit
+      - name: Install browser test tooling
+        run: npm install --prefix "$RUNNER_TEMP/reader-tests" --no-save puppeteer@24.31.0
+      - name: Test guide routes and illustrations
         env:
-          NODE_PATH: ${{ runner.temp }}/agentlens-svg-lint/node_modules
-        run: node scripts/lint-svg.js
-
-      - name: Stop HTTP server
-        if: always()
+          NODE_PATH: ${{ runner.temp }}/reader-tests/node_modules
         run: |
-          if [ -f /tmp/server.pid ]; then
-            kill $(cat /tmp/server.pid) 2>/dev/null || true
-          fi
+          python3 -m http.server 8000 > /tmp/reader-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          sleep 2
+          node scripts/lint-svg.js

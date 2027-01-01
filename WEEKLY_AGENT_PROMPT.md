@@ -1,7 +1,7 @@
-# Weekly AgentLens Repository Update
+# Weekly Agents, Layer by Layer Repository Update
 
 ## Mission
-Keep agentlens as the authoritative, fact-checked guide for AI agent orchestration patterns. Focus on staying current with rapid AI developments while maintaining accuracy and staying within the scope of what we're building.
+Keep Agents, Layer by Layer as the authoritative, fact-checked guide for AI agent orchestration patterns. Focus on staying current with rapid AI developments while maintaining accuracy and staying within the scope of what we're building.
 
 ---
 
@@ -10,7 +10,7 @@ Keep agentlens as the authoritative, fact-checked guide for AI agent orchestrati
 ### Current AI Landscape Review
 - Research major AI developments from the past 7 days (frameworks, patterns, best practices)
 - Focus on: agent orchestration, multi-agent systems, LLM safety, evaluation methods
-- Check if any existing agentlens content needs updating due to:
+- Check if any existing Agents, Layer by Layer content needs updating due to:
   - Framework deprecations or breaking changes
   - New industry best practices
   - Inaccurate or outdated technical details
@@ -32,27 +32,13 @@ Keep agentlens as the authoritative, fact-checked guide for AI agent orchestrati
 
 ---
 
-## Phase 2: Update agentlens Repository (20-30 min)
+## Phase 2: Update Agents, Layer by Layer Repository (20-30 min)
 
-### Style Compliance - Simple Rule
+### Shared reader compliance
 
-**Source of Truth:** `guide-template.html`
+The reader is shared across all guides. Edit the corresponding guide's `lessons.js` or `patterns.js` for content changes; preserve IDs, reading order and existing links. Edit `scenes.js` only for a diagram change and refresh the corresponding static preview. Do not copy or fork the reader.
 
-When updating or creating ANY guide:
-1. Copy from `guide-template.html`
-2. Change ONLY:
-   - `<title>` (line 7)
-   - `<meta name="description">` (line 8)
-   - Content in `<main>` section
-3. Keep everything else identical—styles, header, fonts, colors
-
-**Pre-Commit Check (3 Questions):**
-- [ ] Started from guide-template.html?
-- [ ] All colors use `var(--*)` only (no hardcoded hex)?
-- [ ] Only content changed, not structure/styles?
-
-✓ YES to all three → ready to commit  
-✗ NO to any → copy that section from template
+**Pre-commit check:** verify the affected lesson in the shared reader, check navigation and diagram readability on mobile and desktop, then run the reader regression workflow.
 
 ### Update Existing Content
 - Refresh code examples to match current framework APIs
@@ -66,7 +52,7 @@ When updating or creating ANY guide:
 - Add new "considerations" or "gotchas" for patterns
 - Link related patterns together if connections emerge
 
-### Homepage News Management (index.html)
+### Homepage News Management (shared/reader/news.js)
 
 **Current News Section (FEED array):**
 - Keep ONLY latest 10 news/update entries visible in FEED array
@@ -81,18 +67,18 @@ When updating or creating ANY guide:
 
 **Archive Management (When news > 10):**
 - If total news entries exceed 10, move older entries to separate file
-- Create/update: `news-archive.html`
+- Create/update: `shared/reader/archive.js`
 - Archive format: Organize entries by month with clickable links
-  - Header: `News Archive — AgentLens`
+  - Header: `News Archive — Agents, Layer by Layer`
   - Sections: `[2026-04] | [2026-03] | [2026-02]`
   - Each entry: `[Topic - Date] → [summary]` WITH clickable link to source URL
-- Link from homepage: "View older updates → news-archive.html"
+- Link from homepage: "News archive → news-archive.html"
 
 **Update Process:**
-1. Check current news count in index.html
+1. Check current news count in shared/reader/news.js
 2. If ≤ 10: Keep all visible, no archive needed
-3. If > 10: Move oldest entries to news-archive.html
-4. Keep 10 most recent in index.html main section
+3. If > 10: Move oldest entries to shared/reader/archive.js
+4. Keep 10 most recent in shared/reader/news.js main section
 5. Update archive file with proper date organization
 
 ---
@@ -138,7 +124,7 @@ Commits must read as if a human made the changes:
 - ✓ New relevant patterns added (if discovered)
 - ✓ All changes stay within project scope
 - ✓ News management: Keep exactly 10 current entries visible
-- ✓ All guide updates match guide-template.html (use 3-question checklist)
+- ✓ All guide updates use the shared reader and pass the pre-commit checks
 - ✓ 1-3 clean, descriptive commits made
 - ✓ NO mention of Claude, AI, or automation in ANY commit message
 - ✓ No broken links, no inaccurate technical claims
@@ -148,20 +134,20 @@ Commits must read as if a human made the changes:
 - If a new pattern is still too speculative or niche
 - If changes contradict existing, proven content
 - If you can't verify the information with high confidence
-- If the change doesn't match guide-template.html structure
+- If the change doesn't match shared/reader/reader.js structure
 
 ---
 
 ## Tools & Resources
-- Repository: `https://github.com/jk1224-23/agentlens`
-- **Style Source:** `guide-template.html` (copy from this, don't memorize)
+- Repository: `https://github.com/jk1224-23/agents-layer-by-layer`
+- **Style Source:** `shared/reader/reader.js` (do not duplicate it)
 - Guide structure: top-level directories = guide categories
-- Homepage: `index.html` - contains news updates section (max 10 entries)
-- Archive: `news-archive.html` - created when news exceeds 10 entries
+- Homepage: `shared/reader/news.js` - contains news updates section (max 10 entries)
+- Archive: `shared/reader/archive.js` - created when news exceeds 10 entries
 
 ---
 
 ## After Completion
 Send a push notification to Claude mobile:
-- Status: "agentlens updated"
+- Status: "Agents, Layer by Layer updated"
 - Details: Brief summary (e.g., "Updated 2 guides, 10 current news items, 12 archived")
