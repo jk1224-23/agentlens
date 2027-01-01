@@ -757,5 +757,15 @@ const patterns = [
     ]
    ]
   ]
+ },
+ {
+  "id": 2,
+  "slug": "tool-use",
+  "name": "Tool use",
+  "question": "Who actually calls the tool?",
+  "what": "A customer asks when a package will arrive. Follow the request through the runtime and see where it can stop.",
+  "when": "Use a tool for facts that can change, such as a delivery estimate. Check the caller and the order before reading the record.",
+  "watch": "A well-formed request can still describe an order the customer cannot view. Validate ownership before calling the carrier.",
+  "exercise": true
  }
 ];

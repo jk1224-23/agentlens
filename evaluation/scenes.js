@@ -256,42 +256,19 @@ function drawGoldenDataset(){
   timers.push(interval);
 }
 
-function drawScorers(){
-  const svg=d3.select('#scene');
-  const {w,h}=getSize(svg.node());
-  const g=svg.append('g');
-  const cx=w/2;
-
-  // Central output node
-  const outY=h*0.22;
-  hexN(g,cx,outY,50,C.dim,'output','agent resp.',0);
-
-  // Three scorer types
-  const scorers=[
-    {x:w*0.18,y:h*0.6,label:'Rule-Based',sub:'regex · schema · exact',col:C.green,marker:'arrowGreen'},
-    {x:cx,y:h*0.68,label:'LLM Judge',sub:'semantic · rubric',col:C.blue,marker:'arrowBlue'},
-    {x:w*0.82,y:h*0.6,label:'Human',sub:'ground truth',col:C.purple,marker:'arrowPurple'},
+function drawScorers(svg){
+  const {card,text,stage}=lessonDiagram(svg,'One answer, three checks',290);
+  const rows=[
+    ['Rules','Schema and exact matches','4.1 / 5',C.green],
+    ['Model judge','Meaning against a rubric','4.3 / 5',C.blue],
+    ['Human review','Compare with a verified answer','Pass',C.purple]
   ];
-
-  scorers.forEach((s,i)=>{
-    edgeLine(g,cx+(s.x-cx)*0.25,outY+(s.y-outY)*0.25,s.x,s.y-40,s.col,s.marker,null,i*150+300);
-    rectN(g,s.x,s.y,160,54,s.col,s.label,s.sub,i*150+200);
-
-    // Score output badge
-    const scoreG=g.append('g').style('opacity',0);
-    scoreG.transition().delay(i*150+700).duration(400).style('opacity',1);
-    const scoreY=s.y+46;
-    scoreG.append('rect').attr('x',s.x-32).attr('y',scoreY).attr('width',64).attr('height',24)
-      .attr('rx',12).attr('fill',s.col+'22').attr('stroke',s.col).attr('stroke-width',1);
-    const scoreVals=['4.1/5','4.3/5','✓'];
-    scoreG.append('text').attr('x',s.x).attr('y',scoreY+16).attr('text-anchor','middle')
-      .attr('fill',s.col).attr('font-size',12).attr('font-family','Courier New').text(scoreVals[i]);
-
-    // Animated packet from output → scorer
-    pkt(g,cx,outY+40,s.x,s.y-44,s.col,600,i*200+900,4,true);
+  rows.forEach(([name,sub,score,color],i)=>{
+    const y=44+i*71;
+    card(i,y,name,sub,color);
+    text(stage(3+i),335,y+23,score,color,16,700,'end');
   });
-
-  lbl(g,cx,h-40,'stack all three: rule → LLM → human',C.dim,12,1400);
+  text(stage(6),180,278,'Example scores for one response',C.dim,15,500,'middle');
 }
 
 // ─── PART 3 DRAWINGS ─────────────────────────────────────────────────────────
@@ -427,60 +404,23 @@ function drawLLMJudge(){
 
 // ─── PART 4 DRAWINGS ─────────────────────────────────────────────────────────
 
-function drawEvalInfra(){
-  const svg=d3.select('#scene');
-  const {w,h}=getSize(svg.node());
-  const g=svg.append('g');
-
-  // Pipeline: PR → Eval Suite → Gate → Deploy / Block
-  const stages=[
-    {x:w*0.1,label:'PR',sub:'prompt chg',col:C.blue},
-    {x:w*0.32,label:'unit evals',sub:'~10s',col:C.green},
-    {x:w*0.54,label:'integ evals',sub:'~2min',col:C.blue},
-    {x:w*0.76,label:'gate',sub:'score ≥ 4?',col:C.orange},
-  ];
-
-  const cy=h*0.38;
-  stages.forEach((s,i)=>{
-    hexN(g,s.x,cy,50,s.col,s.label,null,i*200);
-    if(i<stages.length-1){
-      edgeLine(g,s.x+38,cy,stages[i+1].x-38,cy,C.border,'arrowDim',null,i*200+300);
-      pkt(g,s.x+38,cy,stages[i+1].x-38,cy,s.col,600,i*250+600,5,true);
-    }
-    if(s.sub){
-      lbl(g,s.x,cy+58,s.sub,C.dim,10.5,i*200+200);
-    }
+function drawEvalInfra(svg){
+  const {stage,text,box,arrow,card}=lessonDiagram(svg,'Checks before a release');
+  const rows=[['Prompt change','Open a pull request'],['Unit tests','About 10 seconds'],
+    ['Integration tests','About 2 minutes'],['Release check','Score of 4 or more?']];
+  rows.forEach(([name,value],i)=>{
+    const g=stage(i),y=42+37*i;
+    box(g,8,y,344,32);
+    text(g,19,y+22,name,C.blue,15,680);
+    text(g,340,y+22,value,C.text,15,500,'end');
   });
-
-  // Gate outputs: deploy or block
-  const gateX=stages[3].x;
-  const depY=cy+120,blockY=cy+120;
-
-  // Deploy path
-  const deployG=g.append('g').style('opacity',0);
-  deployG.transition().delay(1200).duration(400).style('opacity',1);
-  const deployX=gateX+100;
-  deployG.append('line').attr('x1',gateX+38).attr('y1',cy).attr('x2',deployX-52).attr('y2',cy)
-    .attr('stroke',C.green).attr('stroke-width',0.8).attr('marker-end','url(#arrowGreen)');
-  deployG.append('rect').attr('x',deployX-52).attr('y',cy-18).attr('width',100).attr('height',36)
-    .attr('rx',6).attr('fill',C.green+'18').attr('stroke',C.green).attr('stroke-width',0.8);
-  deployG.append('text').attr('x',deployX-2).attr('y',cy+6).attr('text-anchor','middle')
-    .attr('fill',C.green).attr('font-size',12).attr('font-family','Courier New').text('✓ deploy');
-
-  // Block path
-  const blockG=g.append('g').style('opacity',0);
-  blockG.transition().delay(1400).duration(400).style('opacity',1);
-  blockG.append('line').attr('x1',gateX).attr('y1',cy+38).attr('x2',gateX).attr('y2',cy+100)
-    .attr('stroke',C.red).attr('stroke-width',0.8).attr('marker-end','url(#arrowRed)');
-  blockG.append('rect').attr('x',gateX-54).attr('y',cy+100).attr('width',108).attr('height',36)
-    .attr('rx',6).attr('fill',C.red+'18').attr('stroke',C.red).attr('stroke-width',0.8);
-  blockG.append('text').attr('x',gateX).attr('y',cy+122).attr('text-anchor','middle')
-    .attr('fill',C.red).attr('font-size',12).attr('font-family','Courier New').text('✗ blocked');
-
-  // Nightly e2e label
-  const nightlyY=h*0.8;
-  rectN(g,w/2,nightlyY,300,58,C.purple,'nightly e2e evals','full suite ~20m',1800);
-  lbl(g,w/2,nightlyY+44,'runs before every release',C.dim,11,2000);
+  [C.green,C.red].forEach((color,i)=>{
+    const x=91+178*i,g=stage(4);
+    arrow(g,x,190,0,17,color);
+    box(g,x-81,212,162,36,color+'18');
+    text(g,x,235,i?'No · Block':'Yes · Deploy',color,16,680,'middle');
+  });
+  card(5,266,'Full suite · about 20 minutes','Run nightly and before every release.',C.purple);
 }
 
 function drawReadingResults(){
@@ -604,53 +544,20 @@ function drawRegression(){
 
 // ─── PART 5 DRAWINGS ─────────────────────────────────────────────────────────
 
-function drawQualityLoop(){
-  const svg=d3.select('#scene');
-  const {w,h}=getSize(svg.node());
-  const g=svg.append('g');
-  const cx=w/2, cy=h*0.48;
-  const r=Math.min(w,h)*0.35;
-
-  const steps=[
-    {label:'Observe',sub:fitNodeText('traces & feedback',14),col:C.blue,angle:-Math.PI/2},
-    {label:'Hypothesize',sub:fitNodeText('why fail?',14),col:C.orange,angle:-Math.PI/2+Math.PI/3*1},
-    {label:'Write Eval',sub:fitNodeText('capture issue',14),col:C.green,angle:-Math.PI/2+Math.PI/3*2},
-    {label:'Change',sub:fitNodeText('update prompt',14),col:C.purple,angle:-Math.PI/2+Math.PI},
-    {label:'Measure',sub:fitNodeText('run evals',14),col:C.yellow,angle:-Math.PI/2+Math.PI/3*4},
-    {label:'Decide',sub:fitNodeText('ship/revert',14),col:C.red,angle:-Math.PI/2+Math.PI/3*5},
-  ];
-
-  const positions=steps.map(s=>({
-    x:cx+r*Math.cos(s.angle),
-    y:cy+r*Math.sin(s.angle),
-    ...s
-  }));
-
-  // Circle arcs between nodes
-  positions.forEach((p,i)=>{
-    const nxt=positions[(i+1)%positions.length];
-    edgeLine(g,p.x,p.y,nxt.x,nxt.y,C.border,'arrowDim','4,3',i*100+200);
+function drawQualityLoop(svg){
+  const {stage,text,box,arrow}=lessonDiagram(svg,'Improve with each evaluation',320);
+  const items=[['Observe','Read traces'],['Explain','Find a cause'],['Write a test','Recreate it'],
+    ['Change','Edit the prompt'],['Measure','Run the tests'],['Decide','Ship or revert']];
+  items.forEach(([verb,sub],i)=>{
+    const x=[80,280,280,280,80,80][i],y=[74,74,156,238,238,156][i];
+    const g=stage(i),color=i===5?C.green:C.blue;
+    box(g,x-73,y-29,146,58);
+    text(g,x,y-5,verb,color,16,700,'middle');
+    text(g,x,y+17,sub,C.text,15,500,'middle');
+    if(i===0 || i===3)arrow(g,i===0?157:203,y,i===0?46:-46,0);
+    else arrow(g,x,y+(i<3?31:-31),0,i<3?20:-20);
   });
-
-  // Nodes
-  positions.forEach((p,i)=>{
-    hexN(g,p.x,p.y,56,p.col,p.label,p.sub,i*150);
-  });
-
-  // Animated packet going around the loop
-  let step=0;
-  function animLoop(){
-    const a=positions[step], b=positions[(step+1)%positions.length];
-    pkt(g,a.x,a.y,b.x,b.y,a.col,700,0,6,false);
-    step=(step+1)%positions.length;
-    const id=setTimeout(animLoop,900);
-    timers.push(id);
-  }
-  const id=setTimeout(animLoop,1400);
-  timers.push(id);
-
-  lbl(g,cx,cy,'quality\nloop',C.dim,13,1200);
-  lbl(g,cx,h-24,'each pass: better agent + stronger eval suite',C.dim,12,1800);
+  text(stage(6),180,302,'Keep the test for the next change.',C.dim,16,500,'middle');
 }
 
 function drawEightRules(){

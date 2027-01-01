@@ -23,9 +23,17 @@ function icon(key){
  return h('svg',{viewBox:'0 0 24 24',width:27,height:27,fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:icons[key]}))
 }
 document.querySelector('.skip').onclick=e=>{e.preventDefault();by('lesson').focus()};
+// Orchestration has a ten-pattern tour inside its 22-lesson sequence.
+const tour=patterns.filter(p=>!p.exercise);
+const phaseGuide=['advanced','capstone'].includes(guide.slug);
+const phaseStart=(item,i)=>phaseGuide && item.chapter!==lessons[i-1]?.chapter;
 const keyOf=l=>patterns.find(p=>p.id===l.id)?.slug||'lesson-'+l.id;
 function identify(){
  const key=location.hash.slice(1);
+ if(!key && guide.slug==='orchestration'){
+  const step=new URLSearchParams(location.search).get('step');
+  if(step && /^\d+$/.test(step.trim()) && names[Number(step)])return names[Number(step)];
+ }
  const oldStep=key.match(/^(?:step-?|lesson-)(\d+)$/);
  if(oldStep&&names[Number(oldStep[1])])return names[Number(oldStep[1])];
  return lessons.find(l=>keyOf(l)===key)||lessons[0];
@@ -87,21 +95,26 @@ function splitBody(l){
  const lead=first.outerHTML;first.remove();return {lead,rest:t.innerHTML};
 }
 function Reader({lesson:l}){
- const idx=patterns.findIndex(p=>p.id===l.id),p=patterns[idx],a=lessons.indexOf(l),copy=splitBody(l);
- const patternNavigation=p&&guide.slug==='orchestration';
- const seq=patternNavigation?patterns:lessons,pos=patternNavigation?idx:a;
+ const p=patterns.find(p=>p.id===l.id),idx=tour.indexOf(p),a=lessons.indexOf(l),copy=splitBody(l);
+ const patternNavigation=idx>=0&&guide.slug==='orchestration';
+ const seq=patternNavigation?tour:lessons,pos=patternNavigation?idx:a;
  const next=seq[(pos+1)%seq.length];
  return h(React.Fragment,null,
  h('div',{className:'sub'},h('div',{className:'line'},
- h('button',{className:'select',onClick:()=>openContents(!!patternNavigation)},p?guide.title:guide.title,h('svg',{width:16,height:16,viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:2,'aria-hidden':true},h('path',{d:'M3 6L8 11L13 6'}))),
+ h('button',{className:'select',onClick:()=>openContents(!!patternNavigation)},guide.title,h('svg',{width:16,height:16,viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:2,'aria-hidden':true},h('path',{d:'M3 6L8 11L13 6'}))),
  h('span',{className:'num'},(pos+1)+' / '+seq.length),
  h('a',{className:'next',href:'#'+keyOf(next)},pos===seq.length-1?(patternNavigation?'First pattern':'First lesson'):(patternNavigation?'Next pattern':'Next lesson')))),
  h('main',null,
- h('nav',{className:'rail','aria-label':'Choose a pattern'},h('div',{className:'eyebrow'},guide.title),...(guide.slug==='orchestration'?patterns:lessons).map((q,i)=>h('a',{key:keyOf(q),href:'#'+keyOf(q),'aria-current':q.id===l.id?'page':undefined},h('span',null,numbering(i+1)),q.name||q.title))),
+ h('nav',{className:'rail','aria-label':guide.title+(patternNavigation?' patterns':' lessons')},
+  h('div',{className:'eyebrow'},guide.title),...seq.map((q,i)=>h(React.Fragment,{key:keyOf(q)},
+   phaseStart(q,i)?h('strong',{className:'phase'},q.chapter):null,
+   h('a',{href:'#'+keyOf(q),'aria-current':q.id===l.id?'page':undefined},h('span',null,numbering(i+1)),q.name||q.title)))),
  h('article',{id:'lesson',tabIndex:-1,className:p?'reader':'reader reading'},
- h('div',{className:'intro'},h('div',{className:'eyebrow'},p?(guide.slug==='orchestration'?'Pattern '+numbering(idx+1)+'  /  ':'')+p.name:'Lesson '+numbering(a+1)+' of '+lessons.length+(l.chapter?'  /  '+l.chapter:'')),h('h1',null,p?p.question:l.title),p?h('p',null,p.what):h('div',{className:'lead-copy',dangerouslySetInnerHTML:{__html:copy.lead}})),
- p?h(Example,{p}):h(OriginalVisual,{lesson:l}),
- h('div',{className:'deep'},p?detail('When to use it',h('p',null,p.when)):null,p?detail('What can go wrong?',h('p',null,p.watch)):null,
+ h('div',{className:'intro'},h('div',{className:'eyebrow'},p?(patternNavigation?'Pattern '+numbering(idx+1)+'  /  ':phaseGuide?l.chapter+'  /  ':'')+p.name:'Lesson '+numbering(a+1)+' of '+lessons.length+(l.chapter?'  /  '+l.chapter:'')),h('h1',null,p?p.question:l.title),p?h('p',null,p.what):h('div',{className:'lead-copy',dangerouslySetInnerHTML:{__html:copy.lead}})),
+ p?.exercise?h(Exercise,{p}):p?h(Example,{p}):h(OriginalVisual,{lesson:l}),
+ h('div',{className:'deep'},
+ ['least-privilege','retrieve-memory'].includes(p?.slug)?detail('Try a different policy',h(Exercise,{p,compact:true})):null,
+ p?detail('When to use it',h('p',null,p.when)):null,p?detail('What can go wrong?',h('p',null,p.watch)):null,
  p?detail('Read the full lesson',source(l)):h('div',{className:'original',dangerouslySetInnerHTML:{__html:copy.rest}}),
  h('nav',{className:'lesson-navigation','aria-label':'Original lesson sequence'},a>0?h('a',{href:'#'+keyOf(lessons[a-1])},'← Previous lesson'):h('span',null),a<lessons.length-1?h('a',{href:'#'+keyOf(lessons[a+1])},'Next lesson →'):h('a',{href:guide.next?'../'+guide.next+'/':'../'},guide.next?'Next guide →':'All guides')),
  p?h('button',{className:'anim',onClick:()=>play(l)},h('svg',{width:19,height:19,viewBox:'0 0 20 20','aria-hidden':true},h('path',{d:'M4 2L17 10 4 18Z',fill:'currentColor'})),'Play original animation'):null))));
@@ -110,9 +123,18 @@ const directory=by('contents'),animation=by('animation'),scene=by('scene'),list=
 function openContents(only){
  by('ctitle').textContent=only?guide.title+' examples':'All '+lessons.length+' lessons';
  list.replaceChildren();
- (only?patterns:lessons).forEach((item,i)=>{
+ list.setAttribute('aria-label',guide.title+(only?' examples':' lessons'));
+ (only?tour:lessons).forEach((item,i)=>{
+ if(phaseStart(item,i)){
+  const heading=document.createElement('h3');
+  heading.className='phase'; heading.textContent=item.chapter; list.append(heading);
+ }
  const a=document.createElement('a');a.href='#'+keyOf(item);
  a.textContent=numbering(i+1)+'   '+(only?item.name:item.title);
+ if(!only && patterns.some(p=>p.id===item.id)){
+  const tag=document.createElement('span');
+  tag.className='try-label';tag.textContent='Try it';a.append(tag);
+ }
  if(item.id===identify().id)a.setAttribute('aria-current','page');
  a.onclick=()=>directory.close();list.append(a);
  });
@@ -127,6 +149,7 @@ function inspect(l){
  stop();scene.replaceChildren();
  const svg=new DOMParser().parseFromString(previews[l.id],'image/svg+xml').documentElement;
  if(svg.localName!=='svg')return play(l);
+ scene.dataset.autofitDisabled='true';
  scene.setAttribute('viewBox',svg.getAttribute('viewBox'));
  scene.style.background='#fff';
  Array.from(svg.childNodes).forEach(node=>scene.append(document.importNode(node,true)));
@@ -137,8 +160,10 @@ function play(l){
  stop();syncC();scene.replaceChildren();scene.style.removeProperty('background');by('stop').disabled=false;
  by('atitle').textContent=l.title;scene.setAttribute('aria-label',l.title);
  if(!animation.open)animation.showModal();
+ delete scene.dataset.autofitDisabled;
  const s=d3.select(scene).attr('viewBox','-14 -14 588 588');
  setupDefs(s);scenes[l.id](s,560,560);
+ if(scene.dataset.autofitDisabled==='true')return;
  if(window.SvgAutofit)window.SvgAutofit.run(scene);
  finalizeScene(s,{padding:28,minWidth:460,minHeight:440,maxWidth:710,maxHeight:700});
 }

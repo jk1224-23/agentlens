@@ -122,5 +122,25 @@ const patterns = [
     ]
    ]
   ]
+ },
+ {
+  "id": 1,
+  "slug": "memory-rings",
+  "name": "Four memory rings",
+  "question": "What should an agent remember?",
+  "what": "A customer is returning a jacket. Explore four kinds of memory, from the last message to the approved return procedure.",
+  "when": "Choose the shortest useful lifetime for each fact. Retrieve stored information only when it belongs in the current task.",
+  "watch": "A temporary detail can become a lasting assumption. A past decision may also conflict with the current policy.",
+  "exercise": true
+ },
+ {
+  "id": 3,
+  "slug": "context-window",
+  "name": "Context window",
+  "question": "What fits in one conversation?",
+  "what": "A return request has a budget of 100 units. Change how much history and reference material the agent receives.",
+  "when": "Reserve room for the answer before adding more context. Keep current constraints and the evidence behind important decisions.",
+  "watch": "A short summary can drop an important exception. Keep the source available and check that the decisive fact survives compression.",
+  "exercise": true
  }
 ];

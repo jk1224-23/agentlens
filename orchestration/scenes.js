@@ -1,4 +1,4 @@
-// Original Orchestration scenes, AgentLens 9c20d3a0. See LICENSE.
+// Orchestration scenes adapted from 9c20d3a0. See LICENSE.
 function s0(svg,w,h){
   const cx=w/2,cy=h/2,R=min(w,h)*0.32;
   function min(a,b){return a<b?a:b;}
@@ -768,56 +768,23 @@ function s16(svg,w,h){
 }
 
 /// ── SCENE 17: Common Failure Modes ─────────────────────────────────────────
-function s17(svg,w,h){
-  const cx=w/2,cy=h/2+8;
-  lbl(svg,cx,34,'Common Agent Failure Modes',C.red,15,0);
-
-  // 5 failures evenly spaced on a ring — avoids any overlap with the central agent
-  const R=Math.max(120,Math.min(w,h)*0.29);
-  const failures=[
-    {angle:-90, color:C.red,    icon:'↻', label:'Infinite Loop',     desc:'stuck reasoning'},
-    {angle:-18, color:C.orange, icon:'↑', label:'Context Overflow',  desc:'window fills up'},
-    {angle: 54, color:C.yellow, icon:'✗', label:'Tool Hallucination',desc:'invents args'},
-    {angle:126, color:C.purple, icon:'⚡',label:'Cascading Error',    desc:'spreads downstream'},
-    {angle:198, color:C.blue,   icon:'$', label:'Cost Runaway',       desc:'budget exceeded'},
+function s17(svg){
+  const {stage,text,box}=lessonDiagram(svg,'Common agent failure modes');
+  const risks=[
+    ['Infinite loop','Repeats the same step',C.red],
+    ['Context overflow','Runs out of space for evidence',C.orange],
+    ['Tool hallucination','Invents an argument',C.purple],
+    ['Cascading error','Passes an error to the next agent',C.blue],
+    ['Cost runaway','Exceeds the task budget',C.red]
   ];
-
-  failures.forEach(f=>{
-    const rad=f.angle*Math.PI/180;
-    f.x=cx+R*Math.cos(rad);
-    f.y=cy+R*Math.sin(rad);
+  risks.forEach(([name,reason,color],i)=>{
+    const g=stage(i),y=41+i*59;
+    box(g,8,y,344,54);
+    g.append('circle').attr('cx',32).attr('cy',y+27).attr('r',16).attr('fill',color+'18');
+    text(g,32,y+33,i+1,color,17,700,'middle');
+    text(g,60,y+21,name,color,16,700);
+    text(g,60,y+43,reason,C.text,15);
   });
-
-  // Draw arrows first so nodes render on top
-  failures.forEach((f,i)=>{
-    const dx=f.x-cx,dy=f.y-cy,len=Math.sqrt(dx*dx+dy*dy);
-    const nx=dx/len,ny=dy/len;
-    edgeLine(svg,cx+28*nx,cy+28*ny,f.x-38*nx,f.y-38*ny,f.color,'arrowDim','4,3',i*80+200);
-  });
-
-  // Central agent node
-  hexN(svg,cx,cy,28,C.dim,'Agent',null,0);
-
-  // Pulsing danger ring emanating from centre
-  const danger=svg.append('circle').attr('cx',cx).attr('cy',cy).attr('r',28)
-    .attr('fill','none').attr('stroke',C.red).attr('stroke-width',1.2).style('opacity',0);
-  function pulse(){
-    danger.attr('r',28).style('opacity',.8)
-      .transition().duration(900).attr('r',R*0.48).style('opacity',0)
-      .on('end',()=>{const t=setTimeout(pulse,300);timers.push(t);});
-  }
-  pulse();
-
-  // Failure nodes (drawn after arrows so they sit on top)
-  failures.forEach((f,i)=>{
-    hexN(svg,f.x,f.y,36,f.color,f.icon,null,i*120+100);
-    const labelSize=responsiveFontSize(11,10,12);
-    const descSize=responsiveFontSize(12,11,13);
-    lbl(svg,f.x,f.y+50,f.label,f.color,labelSize,i*120+350);
-    lbl(svg,f.x,f.y+62,f.desc,C.dim,descSize,i*120+400);
-  });
-
-  lbl(svg,cx,h-20,'design defenses for each before deployment',C.dim,12,1100);
 }
 
 // ── SCENE 18: Observability ────────────────────────────────────────────────

@@ -89,3 +89,49 @@ footer{gap:10px 14px}.dialogtop{padding:12px}.dialogtop h2{font-size:1.05rem}.pr
 /* Narrow browser viewports may reserve a vertical scrollbar. Keep the catalog masthead inside the remaining content width. */
 @media(max-width:390px){.mast:has(.tools a){flex-wrap:wrap;justify-content:space-between;padding-block:7px;row-gap:2px}.mast:has(.tools a) .brand{white-space:normal;min-width:0;flex:1 1 160px}.mast:has(.tools a) .tools{flex:0 1 auto;flex-wrap:wrap;gap:6px;min-width:0}.mast:has(.tools a) .tools a{font-size:.82rem}.mast:has(.tools a) #theme{flex-shrink:0}.home-heading{align-items:flex-start}.home-heading>span{max-width:100%;overflow-wrap:anywhere}}
 @media(max-width:335px){.mast:has(.tools a) .brand{flex:1 0 100%;line-height:1.2}.mast:has(.tools a) .tools{justify-content:flex-end;margin-left:auto}.home-hero h1{overflow-wrap:anywhere}}
+
+/* Choices stay usable with long labels and enlarged text. */
+.phase{display:block;margin:15px 0 3px;padding:0 10px;color:var(--green);font-size:.92rem;line-height:1.4}
+.exercise{display:grid;gap:16px;min-width:0;overflow-wrap:anywhere}
+details .exercise{padding-bottom:20px}
+.exercise :is(p,ul,ol,blockquote,fieldset,legend){margin:0;padding:0}
+.exercise .choice{border:0;min-width:0}
+.choice legend{margin-bottom:8px;font-weight:620;line-height:1.35}
+.choice div,.counts{display:flex;gap:7px;flex-wrap:wrap}
+.choice button,.counts label{flex:1 1 auto;min-width:0;font-size:.91rem;padding:7px 11px;line-height:1.3;min-height:44px}
+.choice button[aria-pressed=true]{color:var(--sheet);background:var(--action);border-color:var(--action)}
+.exercise .route{list-style:none;display:flex;align-items:center;justify-content:space-around;border-block:1px solid var(--line);padding:12px 0}
+.route li{flex:1;position:relative;text-align:center;color:var(--muted);font-size:.87rem;line-height:1.3;padding:3px 4px}
+.route li:before{position:relative;display:block;content:'';margin:0 auto 7px;width:13px;height:13px;border:2px solid var(--trail);border-radius:50%;background:var(--sheet)}
+.route li+li:after{position:absolute;content:'';right:calc(50% + 9px);top:11px;width:calc(100% - 18px);background:var(--trail);height:2px}
+.route li[aria-current]{color:var(--action);font-weight:700}
+.route li.blocked,.exercise .warning h3{color:var(--red)}
+.route li[aria-current]:before{background:currentColor;border-color:currentColor;box-shadow:0 0 0 4px var(--soft)}
+.exercise .row{margin:0}
+.exercise .result{min-height:0}
+.exercise blockquote{padding:8px 14px;color:var(--muted);border-left:3px solid var(--teal)}
+.ring-display{display:flex;align-items:center;justify-content:center;gap:6%;padding:3px}
+.ring-display svg{width:42%;max-width:160px;flex:none}
+.ring-display strong{display:block;color:var(--action);font-size:1.1rem}
+.ring-display small{color:var(--muted)}
+.meter{display:flex;height:18px;border-radius:6px;overflow:hidden;background:var(--line);margin:8px 0 14px}
+.meter span,.budget li:before{background:var(--action)}
+.meter span:nth-child(2),.budget li:nth-child(2):before{background:var(--teal)}
+.meter span:nth-child(3),.budget li:nth-child(3):before{background:var(--purple)}
+.meter span:nth-child(4),.budget li:nth-child(4):before{background:var(--orange)}
+.budget li,.ranked li{display:flex;gap:8px;align-items:center;padding-block:4px;font-size:.93rem}
+.budget li:before{display:block;content:'';width:11px;height:11px;border-radius:3px}
+.budget b,.ranked strong{margin-left:auto}
+.ranked li{border-top:1px solid var(--line);font-size:.88rem}
+.counts label{font-weight:600;background:var(--tint);border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.counts select{font:inherit;min-height:36px;border-radius:6px;color:var(--ink);background:var(--sheet);border:1px solid var(--line);padding-inline:6px}
+@media(max-width:360px){
+ .exercise .row button{min-width:0;padding-inline:12px}
+ .route li{font-size:.81rem}
+}
+
+#list a{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.try-label{flex:none;color:var(--green);font-size:.8rem;font-weight:650}
+.exercise[data-example="memory-rings"] .choice div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.exercise[data-example="memory-rings"] .choice button{padding-inline:4px}
+@media(max-height:570px){.reader .demo{position:static}}
