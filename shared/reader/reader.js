@@ -48,8 +48,8 @@ function connect(p,edge,focus,i,reverse){
  return h('path',{key:i,d:path,fill:'none',stroke:active?'var(--action)':'var(--trail)',strokeWidth:2.1,markerEnd:'url(#'+style+')',markerStart:mode==='both'?'url(#'+style+')':undefined,className:active?'moving':''});
 }
 function Graphic({pattern:p,step,halt}){
- const focus=halt?[]:p.steps[step][2],reverse=p.id===5&&step>=2;
- return h('div',{className:'map'+(p.nodes.length>4?' compact':''),role:'img','aria-label':p.name+'. '+p.nodes.map(n=>n[0]).join(', ')+'. '+(halt?'Stopped':p.steps[step][0])},
+ const focus=halt?[]:p.steps[step][2],reverse=guide.slug==='orchestration'&&p.id===5&&step>=2;
+ return h('div',{className:'map'+(p.nodes.length>4?' compact':'')+(guide.slug!=='orchestration'?' flow':''),role:'img','aria-label':p.name+'. '+p.nodes.map(n=>n[0]).join(', ')+'. '+(halt?'Stopped':p.steps[step][0])},
  h('svg',{className:'links',viewBox:'0 0 360 258',preserveAspectRatio:'none','aria-hidden':true},
  h('defs',null,...['reg','em'].map((m,i)=>h('marker',{key:m,id:m,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:5,markerHeight:5,orient:'auto-start-reverse'},h('path',{d:'M0 0L10 5L0 10Z',fill:i?'var(--action)':'var(--trail)'})))),
  ...p.edges.map((edge,i)=>connect(p,edge,focus,i,reverse))),
@@ -57,7 +57,7 @@ function Graphic({pattern:p,step,halt}){
 }
 function Example({p}){
  const [n,set]=React.useState(0),[halted,halt]=React.useState(false);
- const end=n===p.steps.length-1,review=p.id===13&&n===1&&!halted;
+ const end=n===p.steps.length-1,review=guide.slug==='orchestration'&&p.id===13&&n===1&&!halted;
  const [title,text]=halted?['Order stopped','The buyer declined the proposed purchase. No order was submitted. A revised order needs another review.']:p.steps[n];
  function reset(){set(0);halt(false)}
  return h('section',{className:'demo','aria-label':'Step-by-step example'},
@@ -72,28 +72,37 @@ function Example({p}){
 function detail(t,body){return h('details',null,h('summary',null,t),body)}
 function source(l){return h('div',{className:'original'},h('h3',null,l.title),h('div',{dangerouslySetInnerHTML:{__html:l.body}}))}
 const numbering=n=>String(n).padStart(2,'0');
+function OriginalVisual({lesson:l}){
+ const image=typeof previews==='undefined'?null:previews[l.id];
+ return h('figure',{className:'demo original-visual'},
+ h('div',{className:'cap'},h('strong',null,guide.sectionVisual?'Section illustration':'Concept illustration')),
+ image?h('img',{src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(image),alt:l.title,loading:'eager'}):null,
+ h('figcaption',null,guide.sectionVisual?'This illustration is shared by the lessons in this section.':'Explore the original diagram with playback and zoom.'),
+ h('button',{className:'cta',onClick:()=>play(l)},'Play original animation'));
+}
 function Reader({lesson:l}){
  const idx=patterns.findIndex(p=>p.id===l.id),p=patterns[idx],a=lessons.indexOf(l);
- const seq=p?patterns:lessons,pos=p?idx:a;
+ const patternNavigation=p&&guide.slug==='orchestration';
+ const seq=patternNavigation?patterns:lessons,pos=patternNavigation?idx:a;
  const next=seq[(pos+1)%seq.length];
  return h(React.Fragment,null,
  h('div',{className:'sub'},h('div',{className:'line'},
- h('button',{className:'select',onClick:()=>openContents(!!p)},p?'Orchestration patterns':'Orchestration lessons',h('svg',{width:16,height:16,viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:2,'aria-hidden':true},h('path',{d:'M3 6L8 11L13 6'}))),
+ h('button',{className:'select',onClick:()=>openContents(!!patternNavigation)},p?guide.title:guide.title,h('svg',{width:16,height:16,viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:2,'aria-hidden':true},h('path',{d:'M3 6L8 11L13 6'}))),
  h('span',{className:'num'},(pos+1)+' / '+seq.length),
- h('a',{className:'next',href:'#'+keyOf(next)},pos===seq.length-1?(p?'First pattern':'First lesson'):(p?'Next pattern':'Next lesson')))),
+ h('a',{className:'next',href:'#'+keyOf(next)},pos===seq.length-1?(patternNavigation?'First pattern':'First lesson'):(patternNavigation?'Next pattern':'Next lesson')))),
  h('main',null,
- h('nav',{className:'rail','aria-label':'Choose a pattern'},h('div',{className:'eyebrow'},'10 patterns'),...patterns.map((q,i)=>h('a',{key:q.slug,href:'#'+q.slug,'aria-current':q===p?'page':undefined},h('span',null,numbering(i+1)),q.name))),
- h('article',{id:'lesson',tabIndex:-1,className:p?'reader':'reader prose'},
- h('div',{className:'intro'},h('div',{className:'eyebrow'},p?'Pattern '+numbering(idx+1)+'  /  '+p.name:'Lesson '+numbering(a+1)+' of 22'),h('h1',null,p?p.question:l.title),p?h('p',null,p.what):null),
- p?h(Example,{p}):null,
+ h('nav',{className:'rail','aria-label':'Choose a pattern'},h('div',{className:'eyebrow'},guide.title),...(guide.slug==='orchestration'?patterns:lessons).map((q,i)=>h('a',{key:keyOf(q),href:'#'+keyOf(q),'aria-current':q.id===l.id?'page':undefined},h('span',null,numbering(i+1)),q.name||q.title))),
+ h('article',{id:'lesson',tabIndex:-1,className:p?'reader':'reader reading'},
+ h('div',{className:'intro'},h('div',{className:'eyebrow'},p?(guide.slug==='orchestration'?'Pattern '+numbering(idx+1)+'  /  ':'')+p.name:'Lesson '+numbering(a+1)+' of '+lessons.length+(l.chapter?'  /  '+l.chapter:'')),h('h1',null,p?p.question:l.title),p?h('p',null,p.what):null),
+ p?h(Example,{p}):h(OriginalVisual,{lesson:l}),
  h('div',{className:'deep'},p?detail('When to use it',h('p',null,p.when)):null,p?detail('What can go wrong?',h('p',null,p.watch)):null,
  p?detail('Read the full lesson',source(l)):h('div',{className:'original',dangerouslySetInnerHTML:{__html:l.body}}),
- h('nav',{className:'lesson-navigation','aria-label':'Original lesson sequence'},a>0?h('a',{href:'#'+keyOf(lessons[a-1])},'← Previous lesson'):h('span',null),a<lessons.length-1?h('a',{href:'#'+keyOf(lessons[a+1])},'Next lesson →'):h('a',{href:'../engineering/'},'Engineering →')),
- h('button',{className:'anim',onClick:()=>play(l)},h('svg',{width:19,height:19,viewBox:'0 0 20 20','aria-hidden':true},h('path',{d:'M4 2L17 10 4 18Z',fill:'currentColor'})),'Play original animation')))));
+ h('nav',{className:'lesson-navigation','aria-label':'Original lesson sequence'},a>0?h('a',{href:'#'+keyOf(lessons[a-1])},'← Previous lesson'):h('span',null),a<lessons.length-1?h('a',{href:'#'+keyOf(lessons[a+1])},'Next lesson →'):h('a',{href:guide.next?'../'+guide.next+'/':'../'},guide.next?'Next guide →':'All guides')),
+ p?h('button',{className:'anim',onClick:()=>play(l)},h('svg',{width:19,height:19,viewBox:'0 0 20 20','aria-hidden':true},h('path',{d:'M4 2L17 10 4 18Z',fill:'currentColor'})),'Play original animation'):null))));
 }
 const directory=by('contents'),animation=by('animation'),scene=by('scene'),list=by('list');
 function openContents(only){
- by('ctitle').textContent=only?'Orchestration patterns':'All 22 lessons';
+ by('ctitle').textContent=only?guide.title+' examples':'All '+lessons.length+' lessons';
  list.replaceChildren();
  (only?patterns:lessons).forEach((item,i)=>{
  const a=document.createElement('a');a.href='#'+keyOf(item);
@@ -129,7 +138,7 @@ const root=ReactDOM.createRoot(by('app'));
 function render(entry){
  if(animation.open)animation.close();if(directory.open)directory.close();
  const lesson=identify();
- document.title=(patterns.find(x=>x.id===lesson.id)?.name||lesson.title)+' · Orchestration · Agents, Layer by Layer';
+ document.title=(patterns.find(x=>x.id===lesson.id)?.name||lesson.title)+' · '+guide.title+' · Agents, Layer by Layer';
  ReactDOM.flushSync(()=>root.render(h(Reader,{lesson,key:lesson.id})));
  window.scrollTo(0,0);if(!entry)by('lesson').focus({preventScroll:true});
 }
