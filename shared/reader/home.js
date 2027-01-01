@@ -37,16 +37,42 @@ function ExampleList({filters, onFilter}) {
      h('p',null,'Try a shorter search or clear the filters to see all examples.')));
 }
 
-function GuideList() {
- return h('div',{className:'guide-grid'},GUIDES.map((g,i)=>
-  h('a',{key:g.href,href:g.href,className:'guide-card'},
-   h('div',{className:'guide-meta'},h('span',null,'Guide '+String(i+1).padStart(2,'0')),
-    h('span',null,g.count+' lessons')),
-   h('h3',null,g.title),h('p',null,g.desc),
-   h('div',{className:'card-bottom'},h('span',null,g.level),h('span',{'aria-hidden':true},'→')))));
+function Meter({value,max,label}){
+ return h('progress',{value,max,'aria-label':label},value+' of '+max);
 }
-
-function Library() {
+function GuideList({progress}){
+ return h('div',{className:'guide-grid'},GUIDES.map((g,i)=>{
+  const count=progress.count(g);
+  const complete=count===g.count;
+  return h('a',{key:g.href,href:g.href,className:'guide-card'},
+   h('div',{className:'guide-meta'},h('span',null,'Guide '+String(i+1).padStart(2,'0')),
+    h('span',{className:complete?'all-done':''},complete?'✓ Complete':progress.blocked?g.count+' lessons':count+' of '+g.count+' complete')),
+   h('h3',null,g.title),h('p',null,g.desc),
+   progress.blocked?null:h(Meter,{value:count,max:g.count,label:g.title+' lessons completed'}),
+   h('div',{className:'card-bottom'},h('span',null,g.level),h('span',{'aria-hidden':true},'→')));
+ }));
+}
+function ProgressSummary({progress}){
+ const dialog=React.useRef(null);
+ if(progress.blocked)return h('p',{className:'storage-note'},'Progress can’t be saved in this browser.');
+ const count=progress.done.size;
+ return h('div',{className:'progress-summary'},
+  h('div',{className:'total-progress'},
+   h('strong',null,count===progress.total?'All '+progress.total+' lessons complete':count+' of '+progress.total+' lessons complete'),
+   h(Meter,{value:count,max:progress.total,label:'Total lessons completed'})),
+  h('div',{className:'local-note'},'Saved in this browser',
+   count||progress.last?h('button',{type:'button',className:'reset-progress','aria-haspopup':'dialog',
+    onClick:()=>dialog.current.showModal()},'Reset progress'):null),
+  h('dialog',{ref:dialog,className:'reset-dialog','aria-labelledby':'reset-title', 'aria-describedby':'reset-info'},
+   h('h2',{id:'reset-title'},'Reset learning progress?'),
+   h('p',{id:'reset-info'},'This removes your last lesson and completed lessons from this browser. Your theme stays the same.'),
+   h('div',null,h('button',{type:'button',onClick:()=>dialog.current.close()},'Cancel'),
+    h('button',{type:'button',className:'confirm-reset',onClick:()=>{
+     dialog.current.close();progress.reset();
+     document.querySelector('.library-tabs a[aria-current]')?.focus({preventScroll:true});
+    }},'Reset progress'))));
+}
+function Library({progress}) {
  const readRoute=()=>({
   view:location.hash==='#examples' || location.hash.startsWith('#sample-')?'examples':'guides',
   filters:Directory.filters()
@@ -84,17 +110,65 @@ function Library() {
      'All guides',h('span',null,GUIDES.length)),
     h('a',{href:'#examples','aria-current':showingExamples?'page':undefined},
      'Interactive examples',h('span',null,Directory.examples.length))),
-  showingExamples?h(ExampleList,{filters,onFilter:updateFilters}):h(GuideList));
+  showingExamples?h(ExampleList,{filters,onFilter:updateFilters}):h(React.Fragment,null,h(ProgressSummary,{progress}),h(GuideList,{progress})));
 }
 
-function Home(){
+function Hero({last}){
+ return h('section',{className:'home-hero'+(last?' returning':'')},
+  h('div',null,h('h1',null,'Understand AI agents, layer by layer.'),
+   last?h('div',{className:'resume-detail'},
+    h('div',{className:'resume-guide'},last.group.title+' · Lesson '+(last.index+1)+' of '+last.group.count),
+    h('h2',null,last.title)):
+    h('p',null,'Explore how agents work and how to build reliable systems with nine visual guides, '+
+     GUIDE_INDEX.reduce((n,g)=>n+g.count,0)+' lessons and '+Directory.examples.length+' interactive examples.'),
+   h('div',{className:'hero-actions'},
+    h('a',{className:'primary',href:last?last.href:'./orchestration/'},
+     last?'Continue learning →':'Start learning →'),
+    h('a',{href:'#examples'},'Try an example'))),
+  h('img',{src:'assets/agent-orchestration.webp',alt:'A coordinator connects four agent components.',width:960,height:640}));
+}
+function Freshness({date}){
+ // Article dates are calendar days. Compare them to the publication schedule in New York.
+ const day=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'}).format(new Date());
+ const [today,setToday]=React.useState(day);
+ React.useEffect(()=>{
+  const refresh=()=>setToday(day());
+  window.addEventListener('pageshow',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  return ()=>{
+   window.removeEventListener('pageshow',refresh);
+   document.removeEventListener('visibilitychange',refresh);
+  };
+ },[]);
+ const iso=date?.replaceAll('.','-');
+ const published=Date.parse(iso);
+ if(!Number.isFinite(published))return h('p',{className:'freshness overdue',role:'status'},'Latest publication date unavailable.');
+ const stale=Date.parse(today)-published>7*86400000;
+ const formatted=new Date(published).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+ return h('div',{className:'freshness'+(stale?' overdue':''),role:'status'},
+  h('span',null,'Latest story · ',h('time',{dateTime:iso},formatted)),
+  h('span',null,stale?'No new stories in the past week':'Reviewed weekly'));
+}
+function News(){
  const [filter,setFilter]=React.useState('ALL');
  const available=FEED.filter(f=>filter==='ALL'||f.tag===filter);
- return h('main',{className:'home',id:'main'},
- h('section',{className:'home-hero'},h('div',null,h('h1',null,'Understand AI agents, layer by layer.'),h('p',null,'Explore how agents work and how to build reliable systems with nine visual guides, '+GUIDE_INDEX.reduce((n,g)=>n+g.count,0)+' lessons and '+Directory.examples.length+' interactive examples.'),h('div',{className:'hero-actions'},h('a',{className:'primary',href:'./orchestration/'},'Start learning →'),h('a',{href:'#examples'},'Try an example'))),h('img',{src:'assets/agent-orchestration.webp',alt:'A coordinator connects four agent components.',width:960,height:640})),
- h(Library),
- h('section',{id:'feed'},h('div',{className:'home-heading'},h('h2',null,'Latest in agents'),h('a',{href:'news-archive.html'},'News archive →')),h('div',{className:'filters',role:'group','aria-label':'Filter news'},...['ALL','FRAMEWORK','INDUSTRY','MODEL','PROTOCOL'].map(tag=>h('button',{key:tag,'aria-pressed':filter===tag,onClick:()=>setFilter(tag)},tag==='ALL'?'All':tag[0]+tag.slice(1).toLowerCase()))),
- available.length?h('div',{className:'news-grid'},...available.map(f=>h(Article,{key:f.url,item:f}))):h('p',{role:'status'},'No recent articles in this category.')));}
+ const counts=new Map([['ALL',FEED.length]]);
+ for(const {tag} of FEED)counts.set(tag,(counts.get(tag)||0)+1);
+ const tags=['ALL','FRAMEWORK','INDUSTRY','MODEL','PROTOCOL'].filter(t=>counts.get(t));
+ const latest=FEED.map(f=>f.date).sort().pop();
+ return h('section',{id:'feed'},
+  h('div',{className:'home-heading'},h('h2',null,'Latest in agents'),h('a',{href:'news-archive.html'},'News archive →')),
+  h(Freshness,{date:latest}),
+  h('div',{className:'filters',role:'group','aria-label':'Filter news'},
+   tags.map(tag=>h('button',{key:tag,type:'button','aria-pressed':filter===tag,onClick:()=>setFilter(tag)},
+    tag[0]+tag.slice(1).toLowerCase(),h('span',null,counts.get(tag))))),
+  available.length?h('div',{className:'news-grid'},available.map(f=>h(Article,{key:f.url,item:f}))):
+    h('p',{role:'status'},'No recent stories. Browse the news archive for earlier coverage.'));
+}
+function Home(){
+ const progress=Learning.useProgress();
+ return h('main',{className:'home',id:'main'},h(Hero,{last:progress.last}),h(Library,{progress}),h(News));
+}
 function Archive(){const months=[...new Set(ARCHIVE_FEED.map(f=>f.date.slice(0,7)))];return h('main',{className:'home archive'},h('h1',null,'News archive'),h('a',{href:'./#feed'},'← Latest updates'),h('nav',{className:'filters','aria-label':'Archive months'},...months.map(m=>h('a',{key:m,href:'#archive-'+m.replace('.','-')},m))),...months.map(m=>h('section',{key:m,id:'archive-'+m.replace('.','-')},h('h2',null,m),h('div',{className:'news-grid'},...ARCHIVE_FEED.filter(f=>f.date.startsWith(m)).map(f=>h(Article,{key:f.url,item:f}))))))}
 ReactDOM.createRoot(document.getElementById('app')).render(h(typeof ARCHIVE_FEED==='undefined'?Home:Archive));
 })();

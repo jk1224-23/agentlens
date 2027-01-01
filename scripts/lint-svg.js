@@ -205,6 +205,7 @@ async function checkDirectory(page) {
     }
     await checkExercises(page);
     await checkDirectory(page);
+    await require('./test-learning')(browser,base);
     assert.equal(total,1470);
     assert.deepEqual(errors,[]);
     console.log('All 1,470 lesson layouts, diagrams and exercises passed.');

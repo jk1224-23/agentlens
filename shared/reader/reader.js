@@ -141,7 +141,7 @@ function Pager({nav}){
   h('span',{className:'position',style:{width:((nav.pos+1)*100/nav.items.length)+'%'},'aria-hidden':true})));
 }
 
-function Rail({nav}){
+function Rail({nav,progress}){
  const active=React.useRef(null);
  React.useLayoutEffect(()=>{
   const row=active.current;
@@ -156,14 +156,30 @@ function Rail({nav}){
    !nav.example && phaseStart(q,i)?h('strong',{className:'phase'},q.chapter):null,
    nav.example && nav.items[i-1]?.guide!==q.guide?h('strong',{className:'phase'},q.title):null,
    h('a',{href:nav.href(q),ref:i===nav.pos?active:null,'aria-current':i===nav.pos?'page':undefined},
-    h('span',null,numbering(i+1)),q.name||q.title))));
+    h('span',null,numbering(i+1)),q.name||q.title,
+    progress.done.has(nav.example?Learning.id(q.guide,q.slug):Learning.id(guide.slug,keyOf(q)))?
+     h('span',{className:'done-mark','aria-label':'Completed',role:'img'},'✓'):null))));
 }
 function ExampleLinks({nav}){
  return h('nav',{className:'lesson-navigation','aria-label':'Example sequence'},
   nav.prev?h('a',{href:nav.prev.href},'← Previous example'):null,
   nav.next?h('a',{href:nav.next.href},'Next example →'):h('a',{href:nav.directoryLink},'Back to examples'));
 }
+function Completion({lesson,progress}){
+ const key=Learning.id(guide.slug,keyOf(lesson));
+ const complete=progress.done.has(key);
+ const count=progress.count(guideInfo);
+ if(progress.blocked)return h('p',{className:'storage-note',role:'status'},'Progress can’t be saved in this browser.');
+ return h('div',{className:'completion'},
+  h('button',{type:'button',className:'mark-complete','aria-pressed':complete,
+    title:complete?'Mark this lesson incomplete':'Mark this lesson complete',
+    onClick:()=>progress.toggle(key)},
+   h('span',{'aria-hidden':true},complete?'✓':''),complete?'Completed':'Mark complete'),
+  h('span',{role:'status'},count===guideInfo.count?'Guide complete':count+' of '+guideInfo.count+' complete'));
+}
+const guideInfo=GUIDE_INDEX.find(g=>g.slug===guide.slug);
 function Reader({lesson:l}){
+ const progress=Learning.useProgress();
  const p=patterns.find(p=>p.id===l.id),a=lessons.indexOf(l),copy=splitBody(l);
  const nav=navigation(l);
  const label=nav.example?guide.title+'  /  '+p.name:
@@ -172,7 +188,7 @@ function Reader({lesson:l}){
  return h(React.Fragment,null,
  h(Pager,{nav}),
  h('main',null,
- h(Rail,{nav}),
+ h(Rail,{nav,progress}),
  h('article',{id:'lesson',tabIndex:-1,className:p?'reader':'reader reading'},
  h('div',{className:'intro'},h('div',{className:'eyebrow'},label),h('h1',null,p?p.question:l.title),p?h('p',null,p.what):h('div',{className:'lead-copy',dangerouslySetInnerHTML:{__html:copy.lead}})),
  p?.exercise?h(Exercise,{p}):p?h(Example,{p}):h(OriginalVisual,{lesson:l}),
@@ -180,6 +196,7 @@ function Reader({lesson:l}){
  ['least-privilege','retrieve-memory'].includes(p?.slug)?detail('Try a different policy',h(Exercise,{p,compact:true})):null,
  p?detail('When to use it',h('p',null,p.when)):null,p?detail('What can go wrong?',h('p',null,p.watch)):null,
  p?detail('Read the full lesson',source(l)):h('div',{className:'original',dangerouslySetInnerHTML:{__html:copy.rest}}),
+ h(Completion,{lesson:l,progress}),
  nav.example?h(ExampleLinks,{nav}):h('nav',{className:'lesson-navigation','aria-label':'Original lesson sequence'},a>0?h('a',{href:'#'+keyOf(lessons[a-1])},'← Previous lesson'):h('span',null),a<lessons.length-1?h('a',{href:'#'+keyOf(lessons[a+1])},'Next lesson →'):h('a',{href:guide.next?'../'+guide.next+'/':'../'},guide.next?'Next guide →':'All guides')),
  nav.example?h('a',{className:'open-guide',href:'./#'+keyOf(l)},'Open in '+guide.title+' →'):null,
  p?h('button',{className:'anim',onClick:()=>play(l)},h('svg',{width:19,height:19,viewBox:'0 0 20 20','aria-hidden':true},h('path',{d:'M4 2L17 10 4 18Z',fill:'currentColor'})),'Play original animation'):null))));
@@ -201,6 +218,7 @@ function openContents(only){
   list.setAttribute('aria-label',title);
   for(const b of modes.children)b.setAttribute('aria-pressed',String(b.textContent===mode));
   list.replaceChildren();
+  const progress=Learning.snapshot();
   const exitExamples=new URLSearchParams(location.search).get('from')==='examples';
   items.forEach((item,i)=>{
    const heading=examples && items[i-1]?.guide!==item.guide?item.title:
@@ -215,7 +233,9 @@ function openContents(only){
    a.href=allGuides?'../'+item.slug+'/':examples?'../'+Directory.link(item):
      (exitExamples?'./':'')+'#'+key;
    a.textContent=numbering(i+1)+'   '+(item.name||item.title);
-   const badge=allGuides?item.count+' lessons':
+   const finished=!allGuides && progress.done.has(Learning.id(examples?item.guide:guide.slug,key));
+   const badge=allGuides?(progress.count(item)?progress.count(item)+' / '+item.count+' done':item.count+' lessons'):
+    finished?'✓ Done':
     mode==='Lessons' && patterns.some(p=>p.id===item.id)?'Try it':'';
    if(badge){
     const tag=document.createElement('span');
@@ -274,9 +294,15 @@ const setTheme=t=>{document.documentElement.dataset.theme=t;by('theme').setAttri
 by('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';setTheme(t);try{localStorage.setItem('layer-guide',t)}catch{}};
 try{if(localStorage.getItem('layer-guide')==='dark')setTheme('dark')}catch{}
 const root=ReactDOM.createRoot(by('app'));
+function remember(lesson){
+ const filters=navigation(lesson).example?Directory.filters():undefined;
+ Learning.visit(guide.slug,keyOf(lesson),filters);
+}
+addEventListener('pageshow',e=>{if(e.persisted)remember(identify())});
 function render(entry){
  if(animation.open)animation.close();if(directory.open)directory.close();
  const lesson=identify();
+ remember(lesson);
  document.title=(patterns.find(x=>x.id===lesson.id)?.name||lesson.title)+' · '+guide.title+' · Agents, Layer by Layer';
  ReactDOM.flushSync(()=>root.render(h(Reader,{lesson,key:lesson.id})));
  window.scrollTo(0,0);if(!entry)by('lesson').focus({preventScroll:true});

@@ -19,11 +19,14 @@ function indexGuide(dir) {
     const {slug,name,question} = byId.get(lesson.id);
     examples.push({slug,name,question});
   }
-  const last = lessons[lessons.length-1].id;
-  if (dir !== guide.slug || examples.length !== patterns.length ||
+  const steps = lessons.map(({id,title})=>{
+    const pattern = byId.get(id);
+    return {key:pattern?.slug || 'lesson-'+id, title:pattern?.name || title};
+  });
+  if (new Set(steps.map(s=>s.key)).size !== lessons.length || dir !== guide.slug || examples.length !== patterns.length ||
       new Set(examples.map(p=>p.slug)).size !== examples.length) throw Error('Invalid examples for '+dir);
   return {slug:dir, title:guide.title, number:guide.number, count:lessons.length,
-    last:byId.get(last)?.slug || 'lesson-'+last, examples};
+    last:steps[steps.length-1].key, steps, examples};
 }
 const guides = fs.readdirSync(root).filter(dir=>fs.existsSync(path.join(root,dir,'lessons.js')))
   .map(indexGuide).sort((a,b)=>a.number-b.number);

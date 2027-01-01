@@ -14,6 +14,16 @@ In the reader, choose **Browse** to jump to another lesson, guide or example. In
 - [Memory rings](https://jk1224-23.github.io/agents-layer-by-layer/memory/#memory-rings) explores where a return request belongs.
 - [Context window](https://jk1224-23.github.io/agents-layer-by-layer/memory/#context-window) lets you allocate a fixed budget.
 
+## Learning progress
+
+Open a lesson, then choose **Continue learning** on the homepage to return to it. This restores the guide or the filtered example sequence. Use **Mark complete** at the end of a lesson to count it. Select **Completed** to undo. Each lesson counts once across all entry points.
+
+The browser saves the last lesson, any active example filters, and completed lesson keys on this site. There is no login or cross-device sync. **Reset progress** on the All guides tab asks for confirmation and preserves the theme. If browser storage is blocked the reader remains available.
+
+## News
+
+The date above the filters is the newest publication date in the full feed. Categories show their counts and appear only when populated. The weekly review warning appears after seven calendar days without a new story, using New York dates. A quiet week can trigger this indicator even after a successful review.
+
 ## Run locally
 
 Serve the repository root with a static HTTP server.
