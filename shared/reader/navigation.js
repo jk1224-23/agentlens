@@ -25,7 +25,7 @@ const Directory = (() => {
     return params.size ? '?'+params : '';
   }
   function home(filters, current) {
-    return query(filters,current ? {at:current} : {})+'#examples';
+    return query(filters)+(current ? '#sample-'+current : '#examples');
   }
   function link(item,filters={}) {
     return item.guide+'/'+query(filters,{from:'examples'})+'#'+item.slug;

@@ -47,7 +47,10 @@ function GuideList() {
 }
 
 function Library() {
- const readRoute=()=>({view:location.hash==='#examples'?'examples':'guides',filters:Directory.filters()});
+ const readRoute=()=>({
+  view:location.hash==='#examples' || location.hash.startsWith('#sample-')?'examples':'guides',
+  filters:Directory.filters()
+ });
  const [{view,filters},setRoute]=React.useState(readRoute);
  const showingExamples=view==='examples';
  const area=React.useRef(null);
@@ -56,11 +59,11 @@ function Library() {
   function navigate(){
    const route=readRoute();
    setRoute(route);
-   const at=new URLSearchParams(location.search).get('at');
    requestAnimationFrame(()=>{
     if(location.hash==='#feed') return document.getElementById('feed')?.scrollIntoView();
-    if(!['#examples','#guides'].includes(location.hash)) return;
-    const selected=route.view==='examples' && at && document.getElementById('sample-'+at);
+    if(route.view!=='examples' && location.hash!=='#guides') return;
+    // Native fragment navigation and keyboard focus should target the same card.
+    const selected=location.hash.startsWith('#sample-') && document.getElementById(location.hash.slice(1));
     if(selected){
      selected.focus({preventScroll:true});
      selected.scrollIntoView({block:'center'});

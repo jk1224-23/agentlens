@@ -145,6 +145,7 @@ async function checkDirectory(page) {
   assert.equal(await page.$eval('.line .num',el=>el.textContent),'1 / 1');
   await follow('.back-results');
   await count(1);
+  assert.equal(new URL(page.url()).hash,'#sample-memory-rings');
   await page.waitForFunction(()=>document.activeElement.id==='sample-memory-rings');
   assert.equal(await page.$eval('.example-filters input',el=>el.value),'rings');
   await page.type('.example-filters input','zzz');
