@@ -76,12 +76,18 @@ function OriginalVisual({lesson:l}){
  const image=typeof previews==='undefined'?null:previews[l.id];
  return h('figure',{className:'demo original-visual'},
  h('div',{className:'cap'},h('strong',null,guide.sectionVisual?'Section illustration':'Concept illustration')),
- image?h('img',{src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(image),alt:l.title,loading:'eager'}):null,
+ image?h('button',{className:'preview-button',onClick:()=>inspect(l),'aria-label':'Enlarge illustration'},h('img',{src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(image),alt:l.title,loading:'eager'}),h('span',{className:'preview-zoom'},'Enlarge illustration')):null,
  h('figcaption',null,guide.sectionVisual?'This illustration is shared by the lessons in this section.':'Explore the original diagram with playback and zoom.'),
  h('button',{className:'cta',onClick:()=>play(l)},'Play original animation'));
 }
+function splitBody(l){
+ const t=document.createElement('template');t.innerHTML=l.body;
+ const first=t.content.firstElementChild;
+ if(first?.tagName!=='P')return {lead:'',rest:l.body};
+ const lead=first.outerHTML;first.remove();return {lead,rest:t.innerHTML};
+}
 function Reader({lesson:l}){
- const idx=patterns.findIndex(p=>p.id===l.id),p=patterns[idx],a=lessons.indexOf(l);
+ const idx=patterns.findIndex(p=>p.id===l.id),p=patterns[idx],a=lessons.indexOf(l),copy=splitBody(l);
  const patternNavigation=p&&guide.slug==='orchestration';
  const seq=patternNavigation?patterns:lessons,pos=patternNavigation?idx:a;
  const next=seq[(pos+1)%seq.length];
@@ -93,10 +99,10 @@ function Reader({lesson:l}){
  h('main',null,
  h('nav',{className:'rail','aria-label':'Choose a pattern'},h('div',{className:'eyebrow'},guide.title),...(guide.slug==='orchestration'?patterns:lessons).map((q,i)=>h('a',{key:keyOf(q),href:'#'+keyOf(q),'aria-current':q.id===l.id?'page':undefined},h('span',null,numbering(i+1)),q.name||q.title))),
  h('article',{id:'lesson',tabIndex:-1,className:p?'reader':'reader reading'},
- h('div',{className:'intro'},h('div',{className:'eyebrow'},p?(guide.slug==='orchestration'?'Pattern '+numbering(idx+1)+'  /  ':'')+p.name:'Lesson '+numbering(a+1)+' of '+lessons.length+(l.chapter?'  /  '+l.chapter:'')),h('h1',null,p?p.question:l.title),p?h('p',null,p.what):null),
+ h('div',{className:'intro'},h('div',{className:'eyebrow'},p?(guide.slug==='orchestration'?'Pattern '+numbering(idx+1)+'  /  ':'')+p.name:'Lesson '+numbering(a+1)+' of '+lessons.length+(l.chapter?'  /  '+l.chapter:'')),h('h1',null,p?p.question:l.title),p?h('p',null,p.what):h('div',{className:'lead-copy',dangerouslySetInnerHTML:{__html:copy.lead}})),
  p?h(Example,{p}):h(OriginalVisual,{lesson:l}),
  h('div',{className:'deep'},p?detail('When to use it',h('p',null,p.when)):null,p?detail('What can go wrong?',h('p',null,p.watch)):null,
- p?detail('Read the full lesson',source(l)):h('div',{className:'original',dangerouslySetInnerHTML:{__html:l.body}}),
+ p?detail('Read the full lesson',source(l)):h('div',{className:'original',dangerouslySetInnerHTML:{__html:copy.rest}}),
  h('nav',{className:'lesson-navigation','aria-label':'Original lesson sequence'},a>0?h('a',{href:'#'+keyOf(lessons[a-1])},'← Previous lesson'):h('span',null),a<lessons.length-1?h('a',{href:'#'+keyOf(lessons[a+1])},'Next lesson →'):h('a',{href:guide.next?'../'+guide.next+'/':'../'},guide.next?'Next guide →':'All guides')),
  p?h('button',{className:'anim',onClick:()=>play(l)},h('svg',{width:19,height:19,viewBox:'0 0 20 20','aria-hidden':true},h('path',{d:'M4 2L17 10 4 18Z',fill:'currentColor'})),'Play original animation'):null))));
 }
@@ -117,8 +123,18 @@ function stop(){
  d3.select(scene).selectAll('*').interrupt().interrupt('out');
  by('stop').disabled=true;
 }
+function inspect(l){
+ stop();scene.replaceChildren();
+ const svg=new DOMParser().parseFromString(previews[l.id],'image/svg+xml').documentElement;
+ if(svg.localName!=='svg')return play(l);
+ scene.setAttribute('viewBox',svg.getAttribute('viewBox'));
+ scene.style.background='#fff';
+ Array.from(svg.childNodes).forEach(node=>scene.append(document.importNode(node,true)));
+ by('atitle').textContent=l.title;scene.setAttribute('aria-label',l.title);
+ if(!animation.open)animation.showModal();
+}
 function play(l){
- stop();syncC();scene.replaceChildren();by('stop').disabled=false;
+ stop();syncC();scene.replaceChildren();scene.style.removeProperty('background');by('stop').disabled=false;
  by('atitle').textContent=l.title;scene.setAttribute('aria-label',l.title);
  if(!animation.open)animation.showModal();
  const s=d3.select(scene).attr('viewBox','-14 -14 588 588');
@@ -128,7 +144,7 @@ function play(l){
 }
 function zoom(on){scene.classList.toggle('large',on);by('zoom').textContent=on?'Fit to screen':'Enlarge';}
 by('stop').onclick=stop;by('restart').onclick=()=>play(identify());by('zoom').onclick=()=>zoom(!scene.classList.contains('large'));
-animation.onclose=()=>{stop();scene.replaceChildren();zoom(false)};
+animation.onclose=()=>{stop();scene.replaceChildren();scene.style.removeProperty('background');zoom(false)};
 document.querySelectorAll('dialog .close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 by('directory').onclick=()=>openContents(false);
 const setTheme=t=>{document.documentElement.dataset.theme=t;by('theme').setAttribute('aria-label','Switch to '+(t==='light'?'dark':'light')+' theme')};
