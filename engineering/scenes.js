@@ -151,42 +151,23 @@ function s4(svg,w,h){
 }
 
 // ── s5: Writing Skills ────────────────────────────────────────────────────────
-function s5(svg,w,h){
-  const cx=w/2,cy=h/2;
-  lbl(svg,cx,42,'Writing Skills (Tools)',C.text,15,0);
-  const tcx=cx-120,tcy=cy+10;
-  // Rect sized to fit 3 rows at 12px font with 26px row spacing
-  const tW=160,tH=120;
-  const g=svg.append('g').style('opacity',0);
-  g.transition().delay(100).duration(400).style('opacity',1);
-  g.append('rect').attr('x',tcx-tW/2).attr('y',tcy-tH/2).attr('width',tW).attr('height',tH)
-    .attr('rx',8).attr('fill',C.orange+'18').attr('stroke',C.orange).attr('stroke-width',1.5);
-  // "Tool Card" label sits in the top bar of the rect, not overlapping field rows
-  g.append('text').attr('x',tcx).attr('y',tcy-tH/2+18).attr('text-anchor','middle')
-    .attr('fill',C.orange).attr('font-size',13).attr('font-family','Courier New').style('opacity',0)
-    .transition().delay(100).duration(400).style('opacity',1).text('Tool Card');
-  g.append('line').attr('x1',tcx-tW/2+6).attr('y1',tcy-tH/2+26).attr('x2',tcx+tW/2-6).attr('y2',tcy-tH/2+26)
-    .attr('stroke',C.orange).attr('stroke-width',.5).attr('opacity',.3);
-  // Field rows — 26px spacing, start below the title bar
-  [['name:','search_web'],['description:','when to use...'],['schema:','{query:string}']].forEach(([k,v],i)=>{
-    lbl(svg,tcx-22,tcy-tH/2+46+i*26,k,C.orange,12,200+i*100);
-    lbl(svg,tcx+34,tcy-tH/2+46+i*26,v,C.dim,12,200+i*100);
+function s5(svg){
+  const {stage,text,box,arrow}=lessonDiagram(svg,'How a tool gets called',302);
+  const panel=stage(0);
+  box(panel,8,44,344,138);
+  text(panel,24,71,'Tool definition',C.blue,17,700);
+  [['Name','search_web'],['Description','Search public pages'],['Input','query (text)']].forEach(([k,v],i)=>{
+    const g=stage(i+1);
+    text(g,24,103+i*29,k,C.dim,15);
+    text(g,141,103+i*29,v,C.text,16,620);
   });
-  const ax=cx+52,rtx=cx+130,tx=cx+195;
-  hexN(svg,ax,cy-55,48,C.blue,'Agent',null,400);
-  rectN(svg,rtx,cy,100,42,C.dim,'Runtime',null,550);
-  hexN(svg,tx,cy+55,48,C.orange,'Tool',null,700);
-  edgeLine(svg,ax+14,cy-28,rtx-40,cy,C.blue,'arrowBlue',null,800);
-  edgeLine(svg,rtx+40,cy,tx-14,cy+28,C.orange,'arrowOrange',null,900);
-  edgeLine(svg,tx-14,cy+28,rtx+40,cy,C.green,'arrowGreen',null,1000);
-  function cycle(){
-    pkt(svg,ax+14,cy-28,rtx-40,cy,C.blue,380,0,5,false);
-    const t1=setTimeout(()=>pkt(svg,rtx+40,cy,tx-14,cy+28,C.orange,380,0,5,false),450);
-    const t2=setTimeout(()=>pkt(svg,tx-14,cy+28,rtx+40,cy,C.green,380,0,5,false),900);
-    const t3=setTimeout(cycle,1800);
-    timers.push(t1,t2,t3);
-  }
-  cycle();
+  ['Agent','Runtime','Tool'].forEach((label,i)=>{
+    const g=stage(i+4),x=55+i*125;
+    box(g,x-46,211,92,45,C.blue+'18');
+    text(g,x,239,label,C.blue,16,700,'middle');
+    if(i<2)arrow(g,x+48,233,29,0);
+  });
+  text(stage(7),180,288,'The runtime checks access first.',C.dim,16,500,'middle');
 }
 
 // ── s6: Writing Hooks ─────────────────────────────────────────────────────────
@@ -561,22 +542,13 @@ function s14(svg,w,h){
 }
 
 // ── s15: What's Next ──────────────────────────────────────────────────────────
-function s15(svg,w,h){
-  const cx=w/2,cy=h/2;
-  lbl(svg,cx,42,"What's Next?",C.text,15,0);
-  rectN(svg,cx-120,cy-10,200,120,C.blue,'Agent Engineering',null,100);
-  lbl(svg,cx-120,cy+18,'Build · Test · Ship',C.dim,12,300);
-  lbl(svg,cx-120,cy+31,'Observe · Refine',C.dim,12,300);
-  rectN(svg,cx+120,cy-10,200,120,C.purple,'Orchestration',null,400);
-  lbl(svg,cx+120,cy+18,'Patterns',C.purple,12,500);
-  lbl(svg,cx+120,cy+34,'10 multi-agent patterns',C.dim,12,550);
-  edgeLine(svg,cx-18,cy-10,cx+18,cy-10,C.yellow,'arrowYellow',null,700);
-  lbl(svg,cx,cy-28,'next step →',C.yellow,11,800);
-  svg.append('text').attr('x',cx).attr('y',cy+90).attr('text-anchor','middle')
-    .attr('fill',C.blue).attr('font-size',10).attr('font-family','Courier New')
-    .attr('cursor','pointer').style('opacity',0).text('→ index.html: Orchestration Patterns')
-    .transition().delay(1000).duration(400).style('opacity',1);
-  pkt(svg,cx-120,cy-10,cx+120,cy-10,C.yellow,750,1200);
+function s15(svg){
+  const {stage,card,arrow,text}=lessonDiagram(svg,'From one agent to a team',291);
+  card(0,46,'Agent engineering','Build, test and deploy one agent.',C.blue);
+  text(stage(1),24,132,'Observe its behavior and refine it.',C.dim);
+  arrow(stage(2),180,146,0,34,C.purple);
+  card(3,194,'Orchestration','Coordinate tasks across multiple agents.',C.purple);
+  text(stage(4),24,278,'Explore the ten patterns in Guide 01.',C.dim);
 }
 
 // ── TRANSITION ────────────────────────────────────────────────────────────────

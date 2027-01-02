@@ -479,100 +479,35 @@ function drawProceduralMemory(){
   lbl(g,w*0.7,scoreY,'After: 4.5/5.0',C.green,13,1800);
 }
 
-function drawSharedMemory(){
-  const svg=d3.select('#scene');
-  const {w,h}=getSize(svg.node()); const g=svg.append('g');
-  const boardX=w/2, boardY=h*0.5;
-  const agentAX=w*0.15, agentAY=h*0.35;
-  const agentBX=w*0.85, agentBY=h*0.35;
-
-  // Blackboard
-  const bbG=g.append('g').style('opacity',0);
-  bbG.transition().delay(0).duration(400).style('opacity',1);
-  bbG.append('rect').attr('x',boardX-80).attr('y',boardY-50).attr('width',160).attr('height',100)
-    .attr('rx',8).attr('fill',C.yellow+'15').attr('stroke',C.yellow).attr('stroke-width',2);
-  bbG.append('text').attr('x',boardX).attr('y',boardY-28).attr('text-anchor','middle')
-    .attr('fill',C.yellow).attr('font-size',12).attr('font-family','Courier New').text('Blackboard');
-  // State items on blackboard
-  const items=['task: step 2/5','status: in-progress','result_A: ready'];
-  items.forEach((item,i)=>{
-    bbG.append('text').attr('x',boardX-70).attr('y',boardY-4+i*20)
-      .attr('fill',C.dim).attr('font-size',9.5).attr('font-family','Courier New').text(item);
-  });
-
-  // Agent A
-  hexN(g,agentAX,agentAY,60,C.blue,'Agent A','orchestrator',200);
-  // Agent B
-  hexN(g,agentBX,agentBY,60,C.green,'Agent B','subagent',200);
-
-  // Read/write edges
-  edgeLine(g,agentAX+40,agentAY+20,boardX-82,boardY-30,C.blue,'arrowBlue',null,600);
-  edgeLine(g,agentBX-40,agentBY+20,boardX+82,boardY-30,C.green,'arrowGreen',null,700);
-  edgeLine(g,boardX-82,boardY+10,agentAX+40,agentAY+30,C.blue,null,'4,3',800);
-  edgeLine(g,boardX+82,boardY+10,agentBX-40,agentBY+30,C.green,null,'4,3',900);
-
-  lbl(g,agentAX-10,agentAY+80,'write',C.blue,10,900);
-  lbl(g,agentBX+10,agentBY+80,'read',C.green,10,900);
-
-  // Packet animations
-  pkt(g,agentAX+40,agentAY+20,boardX-82,boardY-30,C.blue,500,1000,4,true);
-  pkt(g,boardX+82,boardY+10,agentBX-40,agentBY+30,C.green,500,1200,4,true);
-
-  // Conflict warning
-  const conflG=g.append('g').style('opacity',0);
-  conflG.transition().delay(1400).duration(500).style('opacity',1);
-  conflG.append('rect').attr('x',w/2-95).attr('y',h*0.82).attr('width',190).attr('height',32)
-    .attr('rx',6).attr('fill',C.red+'15').attr('stroke',C.red).attr('stroke-width',1.2);
-  conflG.append('text').attr('x',w/2).attr('y',h*0.82+20).attr('text-anchor','middle')
-    .attr('fill',C.red).attr('font-size',11).attr('font-family','Courier New').text('use versioning to prevent conflicts');
+function drawSharedMemory(svg){
+  const {card,stage,text,arrow}=lessonDiagram(svg,'Shared memory');
+  card(0,40,'Agent A · Orchestrator','Assign the next task to a worker.',C.blue);
+  arrow(stage(1),34,103,0,28,C.blue);
+  text(stage(1),52,122,'Write',C.blue,16,700);
+  card(2,135,'Shared board · version 3','Task 2 of 5 is in progress.',C.purple);
+  arrow(stage(3),34,198,0,28,C.green);
+  text(stage(3),52,218,'Read',C.green,16,700);
+  card(4,230,'Agent B · Worker','Check the task before starting.',C.green);
+  text(stage(5),180,317,'Compare versions to catch conflicts.',C.dim,16,500,'middle');
 }
 
-function drawMemoryConflicts(){
-  const svg=d3.select('#scene');
-  const {w,h}=getSize(svg.node()); const g=svg.append('g');
-  const mems=[
-    {label:'prefers bullet points',age:5,ttl:30,col:C.green,status:'valid'},
-    {label:'uses VS Code',age:45,ttl:30,col:C.red,status:'expired'},
-    {label:'team: 3 engineers',age:12,ttl:90,col:C.yellow,status:'warning'},
-    {label:'billing contact: Jane',age:95,ttl:90,col:C.red,status:'expired'},
-    {label:'project: API migration',age:3,ttl:30,col:C.green,status:'valid'},
-  ];
-  const startX=50, rowH=70, barMaxW=w*0.45;
-
-  lbl(g,w*0.1,30,'Memory',C.dim,10,0);
-  lbl(g,w*0.55,30,'Age vs TTL',C.dim,10,0);
-  lbl(g,w*0.88,30,'Status',C.dim,10,0);
-
-  mems.forEach((m,i)=>{
-    const y=60+i*rowH;
-    const mg=g.append('g').style('opacity',0);
-    mg.transition().delay(i*150+100).duration(400).style('opacity',1);
-    // Memory label
-    mg.append('text').attr('x',startX).attr('y',y+5).attr('fill',m.col)
-      .attr('font-size',11).attr('font-family','Courier New').text(m.label);
-    // TTL bar (background)
-    const bx=w*0.38, bw=barMaxW;
-    mg.append('rect').attr('x',bx).attr('y',y-10).attr('width',bw).attr('height',18)
-      .attr('rx',3).attr('fill',C.dim+'15').attr('stroke',C.border).attr('stroke-width',1);
-    // Age fill
-    const ageFraction=Math.min(m.age/m.ttl,1);
-    mg.append('rect').attr('x',bx).attr('y',y-10).attr('width',bw*ageFraction).attr('height',18)
-      .attr('rx',3).attr('fill',m.col+'40').attr('stroke','none');
-    // Age/TTL labels
-    mg.append('text').attr('x',bx+bw+5).attr('y',y+3).attr('fill',C.dim)
-      .attr('font-size',9.5).attr('font-family','Courier New').text(`${m.age}d / ${m.ttl}d`);
-    // Status badge
-    const sx=w*0.85;
-    mg.append('rect').attr('x',sx-28).attr('y',y-12).attr('width',72).attr('height',22)
-      .attr('rx',999).attr('fill',m.col+'20').attr('stroke',m.col).attr('stroke-width',1);
-    mg.append('text').attr('x',sx+8).attr('y',y+3).attr('text-anchor','middle')
-      .attr('fill',m.col).attr('font-size',10).attr('font-family','Courier New').text(m.status);
+function drawMemoryConflicts(svg){
+  const {stage,text,box}=lessonDiagram(svg,'How old is this memory?',320);
+  const records=[['Bullet points',5,30],['Editor choice',45,30],['Team size',12,90],
+    ['Billing contact',95,90],['Active project',3,30]];
+  const header=stage(0);
+  text(header,12,57,'Memory',C.dim,15,650);
+  text(header,186,57,'Age / limit',C.dim,15,650,'middle');
+  text(header,346,57,'Status',C.dim,15,650,'end');
+  records.forEach(([name,age,limit],i)=>{
+    const g=stage(i+1),y=88+i*43,expired=age>=limit,color=expired?C.red:C.green;
+    text(g,12,y,name,C.text,15);
+    text(g,186,y,age+' / '+limit,C.text,15,580,'middle');
+    text(g,346,y,expired?'Expired':'Valid',color,15,700,'end');
+    box(g,12,y+9,334,4,C.border,2);
+    box(g,12,y+9,334*Math.min(1,age/limit),4,color,2);
   });
-
-  // TTL clock animation for an expired item
-  const clockG=g.append('g').style('opacity',0);
-  clockG.transition().delay(1000).duration(500).style('opacity',1);
-  lbl(g,w/2,h-22,'expired memories → remove or re-confirm',C.red,11,1200);
+  text(stage(6),180,304,'Age and retention limit in days',C.dim,15,500,'middle');
 }
 
 // ── PART 5 ───────────────────────────────────────────────────────────────────
@@ -613,46 +548,19 @@ function drawMemoryStack(){
   rectN(g,startX,vecY,260,56,C.green,'Vector Store','semantic index',1200);
 }
 
-function drawPrivacyMemory(){
-  const svg=d3.select('#scene');
-  const {w,h}=getSize(svg.node()); const g=svg.append('g');
-  const panelX=w*0.5, panelY=h*0.12;
-  // Dashboard panel
-  rectN(g,panelX,panelY,w*0.85,h*0.60,C.orange,'Your Memory Dashboard',null,0);
-  lbl(g,panelX,panelY-h*0.14,'User-facing memory control',C.dim,11,100);
-
-  const entries=[
-    {mem:'prefers bullet points',age:'3 days ago',deletable:true},
-    {mem:'team size: 4 engineers',age:'12 days ago',deletable:true},
-    {mem:'project: auth migration',age:'5 days ago',deletable:true},
-    {mem:'timezone: UTC+2',age:'30 days ago',deletable:true},
-  ];
-  const entryStartY=panelY-h*0.08;
-  const entrySpacing=Math.max(42,38);// Ensure minimum spacing to prevent overlap
-  entries.forEach((e,i)=>{
-    const ey=entryStartY+i*entrySpacing;
-    const eg=g.append('g').style('opacity',0);
-    eg.transition().delay(i*150+200).duration(400).style('opacity',1);
-    eg.append('rect').attr('x',panelX-w*0.39).attr('y',ey-16).attr('width',w*0.78).attr('height',36)
-      .attr('rx',5).attr('fill',C.orange+'10').attr('stroke',C.border).attr('stroke-width',1);
-    eg.append('text').attr('x',panelX-w*0.36).attr('y',ey+6).attr('fill',C.text)
-      .attr('font-size',11).attr('font-family','Courier New').attr('dominant-baseline','central').text(e.mem);
-    eg.append('text').attr('x',panelX+w*0.1).attr('y',ey+6).attr('fill',C.dim)
-      .attr('font-size',10).attr('font-family','Courier New').attr('dominant-baseline','central').text(e.age);
-    // Delete button
-    const db=eg.append('g').style('cursor','default');
-    db.append('rect').attr('x',panelX+w*0.32).attr('y',ey-11).attr('width',42).attr('height',22)
-      .attr('rx',4).attr('fill',C.red+'15').attr('stroke',C.red).attr('stroke-width',1);
-    db.append('text').attr('x',panelX+w*0.32+21).attr('y',ey+6).attr('text-anchor','middle')
-      .attr('dominant-baseline','central').attr('fill',C.red).attr('font-size',10).attr('font-family','Courier New').text('delete');
+function drawPrivacyMemory(svg){
+  const {stage,text,box}=lessonDiagram(svg,'Your memory dashboard',306);
+  text(stage(0),10,54,'Review saved facts and remove old ones.',C.dim,15);
+  const entries=[['Prefers bullet points','3 days ago'],['Team of four','12 days ago'],
+    ['Login migration','5 days ago'],['UTC+2 time zone','30 days ago']];
+  entries.forEach(([name,age],i)=>{
+    const g=stage(i+1),y=66+i*60;
+    box(g,8,y,344,56);
+    text(g,20,y+21,name,C.text,16,670);
+    text(g,20,y+45,age,C.dim,15);
+    box(g,255,y+11,83,34,C.red+'12');
+    text(g,296,y+34,'Delete',C.red,15,650,'middle');
   });
-  // GDPR badge
-  const badgeG=g.append('g').style('opacity',0);
-  badgeG.transition().delay(1000).duration(500).style('opacity',1);
-  badgeG.append('rect').attr('x',panelX-80).attr('y',h-60).attr('width',160).attr('height',30)
-    .attr('rx',15).attr('fill',C.blue+'15').attr('stroke',C.blue).attr('stroke-width',1);
-  badgeG.append('text').attr('x',panelX).attr('y',h-40).attr('text-anchor','middle')
-    .attr('fill',C.blue).attr('font-size',10.5).attr('font-family','Courier New').text('GDPR: right to access + delete');
 }
 
 function drawEightRules(){

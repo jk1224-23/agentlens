@@ -122,5 +122,25 @@ const patterns = [
     ]
    ]
   ]
+ },
+ {
+  "id": 3,
+  "slug": "prompt-injection",
+  "name": "Prompt injection",
+  "question": "Can a document give an agent orders?",
+  "what": "A buyer asks for a summary of a seller’s return policy. One sentence in the document asks the agent to do something else.",
+  "when": "Separate the content you need to read from the actions the user authorized. Check every proposed action at the service boundary.",
+  "watch": "An instruction hidden in a document can redirect a task. Even a careful summary prompt needs a separate check before any side effect.",
+  "exercise": true
+ },
+ {
+  "id": 9,
+  "slug": "human-oversight",
+  "name": "Human oversight",
+  "question": "When should a person step in?",
+  "what": "A support agent proposes a $40 refund. Change the review policy to see who makes the decision and when the money could move.",
+  "when": "Match review timing to the consequences and reversibility of the action. Use prior approval when an error would be difficult to undo.",
+  "watch": "A reviewer might approve an old request after the amount changes. Bind a decision to one order, amount and expiry, then recheck them before execution.",
+  "exercise": true
  }
 ];

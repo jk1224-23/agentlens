@@ -1,4 +1,4 @@
-/* ── agentlens shared viz utilities ─────────────────────────────────────────
+/* ── Shared visualization utilities ─────────────────────────────────────────
    Loaded by all guide pages before their own <script> block.
    Provides: colour system, state, D3 drawing helpers, shared UI init.
    ─────────────────────────────────────────────────────────────────────────── */
@@ -429,7 +429,7 @@ function drawSceneDebugOverlay(svgSel,metrics){
 function finalizeScene(svgSel,opts={}){
   const metrics=fitSceneFrame(svgSel,opts)||collectSceneMetrics(svgSel);
   if(metrics){
-    window.__agentlensSceneMetrics=metrics;
+    window.__guideSceneMetrics=metrics;
     if(isSceneDebugEnabled())drawSceneDebugOverlay(svgSel,metrics);
   }
   return metrics;
@@ -826,4 +826,43 @@ function initSharedUI(renderStepFn){
   };
   window.addEventListener('resize',onResize,{passive:true});
   window.addEventListener('orientationchange',onResize,{passive:true});
+}
+
+// These compact scenes use the same coordinates in the thumbnail, zoom and playback.
+// Keep text in distinct rows so auto-fitting cannot separate a label from its value.
+function lessonDiagram(svg, title, height = 336) {
+  svg.attr('viewBox', '0 0 360 ' + height).attr('data-autofit-disabled', 'true');
+  const root = svg.append('g').attr('font-family', 'system-ui, sans-serif');
+  const animate = svg.node().isConnected && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function stage(i) {
+    const g = root.append('g');
+    if (animate) g.attr('opacity', 0).transition().delay(290*i).duration(350).attr('opacity', 1);
+    return g;
+  }
+  function text(g,x,y,label,color=C.text,size=16,weight=500,anchor='start') {
+    return g.append('text').attr('x',x).attr('y',y).attr('text-anchor',anchor)
+      .attr('font-size',size).attr('font-weight',weight).attr('fill',color).text(label);
+  }
+  function box(g,x,y,w,h,fill=C.bg2,r=10) {
+    return g.append('rect').attr('x',x).attr('y',y).attr('width',w).attr('height',h)
+      .attr('rx',r).attr('fill',fill);
+  }
+  function arrow(g,x,y,dx,dy,color=C.blue) {
+    const end = Math.hypot(dx,dy);
+    const mark = g.append('g').attr('transform','translate('+x+' '+y+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')');
+    const line = mark.append('line').attr('x2',end-4).attr('stroke',color).attr('stroke-width',2);
+    if (animate) line.attr('stroke-dasharray',end).attr('stroke-dashoffset',end)
+      .transition().delay(250).duration(500).attr('stroke-dashoffset',0);
+    mark.append('path').attr('d','M'+end+' 0l-8 -5v10Z').attr('fill',color);
+  }
+  function card(i,y,heading,sub,color) {
+    const g=stage(i);
+    box(g,8,y,344,59);
+    box(g,8,y+6,4,47,color,2);
+    text(g,24,y+23,heading,color,17,700);
+    text(g,24,y+46,sub,C.text,15);
+    return g;
+  }
+  text(root,10,25,title,C.text,19,720);
+  return {stage,text,box,arrow,card};
 }

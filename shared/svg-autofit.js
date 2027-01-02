@@ -1,4 +1,4 @@
-/* ── agentlens svg-autofit ──────────────────────────────────────────────────
+/* ── SVG label fitting ──────────────────────────────────────────────────
    Drop-in: <script defer src="../shared/svg-autofit.js"></script>
    Loaded AFTER viz-utils.js. Watches every <svg> and fits each <text> to the
    shape it sits inside via wrap + font-shrink. When a single shape contains
